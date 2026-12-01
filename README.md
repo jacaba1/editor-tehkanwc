@@ -1,0 +1,78 @@
+# Editor Tehkan World Cup
+
+Editor web para personalizar el arcade **Tehkan World Cup** (1985) y jugarlo en MAME. Puedes cambiar los equipos y sus equipaciones, el estado del campo en cada partido, el balón, los controles y la pantalla de inicio. Al terminar te descargas un paquete listo para jugar.
+
+Todo funciona en tu navegador: la ROM no se sube a ningún sitio y tus ROMs originales no se modifican.
+
+![Cómo se usa](docs/img/flujo.svg)
+
+> **Este repositorio no incluye ninguna ROM.** Necesitas tu propia copia de `tehkanwc.zip` (Tehkan World Cup, set 1 de MAME).
+
+## Empezar en 1 minuto
+
+1. Abre **`index.html`** en el navegador. Funciona sin conexión; con GitHub Pages también se puede usar desde una dirección web.
+2. Pulsa en el recuadro y elige tu `tehkanwc.zip` original. El editor comprueba que es la versión correcta.
+3. Elige una plantilla (Selecciones, Clubes o Liga española) y cambia lo que quieras.
+4. En **6 · Descarga**, ponle un nombre a tu versión y pulsa **Descargar paquete para MAME**.
+5. Descomprime el paquete en la carpeta de MAME (donde está `mame.exe`) y haz doble clic en `jugar_<nombre>.bat`.
+
+La guía completa, con capturas de cada apartado, está en **[docs/GUIA.md](docs/GUIA.md)**.
+
+## Qué se puede cambiar
+
+| | Característica | Detalle |
+|---|---|---|
+| 👕 | **9 equipos** | Tu equipo (jugador 1), jugador 2 y los 7 rivales: nombre de 3 letras y color del nombre en el marcador. |
+| 🎽 | **Equipaciones** | Camiseta lisa, con rayas verticales u horizontales o con banda diagonal. También pantalón, medias, piel, pelo y la equipación del portero. |
+| 🖼️ | **Fotos** | La foto de presentación de cada equipo y la foto de la pantalla de victoria salen con las equipaciones que elijas. |
+| 🏆 | **Campeonato** | De 1 a 14 partidos, con el rival de cada uno a tu elección. Se pueden repetir rivales. |
+| 🌧️ | **Campo** | En cada partido el campo puede estar normal, con lluvia (charcos de barro), con nieve leve o con nieve fuerte. Tú decides dónde salen las manchas, cuántas hay y cuánto frenan. |
+| ⚽ | **Balón** | Color del balón y de sus manchas. |
+| 🎮 | **Pase corto** | Toque rápido para pase raso, mantener para pase bombeado y mantener más para tiro fuerte. |
+| 🌀 | **Tiros con efecto** | Tras chutar, mueve el control hacia un lado y el balón se curva. |
+| 🦵 | **Entradas** | Cuando el rival tiene el balón, pulsa el botón y tu jugador se tira al suelo a por él. |
+| 🤝 | **Juntos contra la máquina** | Dos personas en el mismo equipo contra la CPU, cada una con su futbolista. |
+| 🏛️ | **Logotipo** | Logotipo «El Templo del Arcade» en la pantalla de inicio. Es opcional. |
+| 💾 | **Guardar y cargar** | Tus equipos se guardan en un archivo `.json` para seguir otro día. |
+
+## Así queda en el juego
+
+| Pantalla de inicio | Presentación de los equipos |
+|---|---|
+| ![Logotipo](docs/img/juego_logotipo.png) | ![Presentación](docs/img/juego_liga.png) |
+
+| Campo con barro, nieve leve y nieve fuerte | Pantalla de victoria con la equipación elegida |
+|---|---|
+| ![Campo](docs/img/juego_campo.png) | ![Victoria](docs/img/juego_victoria.png) |
+
+![Rayas en los jugadores](docs/img/juego_rayas.png)
+
+## Controles nuevos
+
+![Pase corto](docs/img/controles.svg)
+
+![Tiros con efecto](docs/img/efecto.png)
+
+![Juntos contra la máquina](docs/img/juntos.svg)
+
+## Requisitos
+
+- Un navegador actual: Chrome, Edge, Firefox o Safari.
+- MAME, en cualquier versión reciente.
+- La ROM original `tehkanwc.zip`.
+
+MAME avisa de que el checksum no coincide. Es normal: pulsa una tecla y el juego arranca. Por eso hay que abrirlo con el `.bat`, porque el menú de MAME no deja arrancar ROMs modificadas.
+
+## Para desarrolladores
+
+`index.html` es el editor completo en un solo archivo y se genera con:
+
+```
+python3 src/build.py
+```
+
+El código fuente, el código Z80 que se añade al juego y las herramientas de prueba están explicados en **[docs/TECNICO.md](docs/TECNICO.md)**.
+
+## Aviso legal
+
+Tehkan World Cup es © 1985 Tehkan Ltd. (actual Koei Tecmo). Este proyecto no está afiliado con ellos. No distribuye ninguna ROM ni datos del juego: el editor solo modifica la copia que tú cargas, dentro de tu navegador. El logotipo «El Templo del Arcade» pertenece a sus autores.

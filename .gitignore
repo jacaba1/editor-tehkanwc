@@ -1,0 +1,9 @@
+rom/
+build/
+salida/
+*.zip
+*.bin
+snap/
+__pycache__/
+.DS_Store
+build_tmp/

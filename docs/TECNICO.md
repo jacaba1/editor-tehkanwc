@@ -1,0 +1,97 @@
+# Documentación técnica
+
+Cómo está hecho el editor y qué cambia en la ROM, para quien quiera modificarlo o ampliarlo.
+
+[← Volver al inicio](../README.md)
+
+## Estructura del repositorio
+
+```
+index.html            editor completo en un solo archivo (generado; es lo que usa la gente)
+src/
+  page.html           interfaz (HTML + CSS + JS de la página)
+  core.js             motor: lee la ROM, aplica los cambios y genera el zip (sin dependencias)
+  presets.js          plantillas: Selecciones, Clubes, Liga española
+  build.py            une todo en index.html
+  *.asm               código Z80 que se añade al juego
+  mk_templates.py     ensambla los .asm y genera los .hex
+  code_*.hex          código Z80 ya ensamblado (lo usa build.py)
+  logo_patch.json     gráficos del logotipo ya convertidos
+  vic_chars.json      cambios en los gráficos de la pantalla de victoria (XOR, sin datos de la ROM)
+  vic_shirt.json      posiciones de las camisetas en esa pantalla
+  photo_tiles.txt     tiles de la foto de presentación
+tools/
+  wbuild.js           genera una ROM desde la línea de órdenes (Node)
+  logo/               conversión de una imagen al logotipo del juego
+  victoria/           análisis de la pantalla de victoria
+  pruebas/            scripts Lua de MAME usados para probar
+docs/                 esta documentación y sus imágenes
+```
+
+## Compilar
+
+```
+python3 src/build.py                      # genera index.html
+```
+
+Solo hace falta ensamblar el código Z80 si cambias algún `.asm`. Necesitas `z80asm`; en Debian o Ubuntu está en el paquete `z80asm`:
+
+```
+cd src && python3 mk_templates.py         # regenera code_template3.hex, code_weather.hex y code_coop.hex
+```
+
+`mk_templates.py` muestra las direcciones y desplazamientos de las etiquetas. Si cambian, hay que actualizar las constantes de `core.js` (`OTAB_OFF`, `SPRATE_OFF`, `SPOWN_OFF`, `CCHK`…).
+
+Para generar una ROM sin navegador, pon los archivos originales sin comprimir en `rom/`, que está excluida del repositorio, y ejecuta:
+
+```
+python3 src/build.py
+node tools/wbuild.js liga salida/tehkanwc '{"logo":true}'
+```
+
+## Cómo funciona
+
+`core.js` expone `TehkanCore.build(files, cfg)`. Recibe los archivos de la ROM y la configuración (el mismo objeto que se guarda en el `.json`) y devuelve los archivos modificados. La página solo se encarga de la interfaz, de las vistas previas y de leer y escribir los zip.
+
+### Hardware
+
+| CPU | ROM | Notas |
+|---|---|---|
+| Principal | `twc-1` + `twc-2` + `twc-3` (0000-BFFF) | Sin hueco libre útil. |
+| Secundaria | `twc-4` | Libre de 0x5024 a 0x7FFF: ahí va el código nuevo. |
+| Gráficos | `twc-12` (caracteres), `twc-7/8` (sprites), `twc-9/11` (fondo) | |
+
+Paletas en formato xBGR444 big-endian. La RAM compartida está en C800-CFFF. La CPU principal mantiene la secundaria en reset entre partidos.
+
+### Qué cambia cada opción
+
+| Opción | Cambios |
+|---|---|
+| Equipaciones | Paletas de sprites de cada equipo y del portero; paletas de las fotos de presentación. Las rayas se dibujan en los sprites y en los tiles de la foto. |
+| Pantalla de victoria | Paletas de caracteres 9-13 (solo se usan ahí). El pantalón compartía el blanco con el muro, así que se redibujan 49 caracteres para separarlo. Las camisetas de rayas se redibujan en 106 caracteres. |
+| Nombres | Textos de la ROM y glifos girados del marcador en `twc-12`. |
+| Pase corto | Cambia la decisión de pase, globo o tiro según el tiempo pulsado. |
+| Efecto | Rutina en RAM compartida que curva la velocidad del balón tras el tiro. |
+| Entradas | Pone al jugador humano en el estado de entrada que usa la CPU. |
+| Campo y balón | Código en la CPU secundaria que pinta charcos y nieve por partido, frena al balón y al jugador y cambia la paleta del balón. |
+| Campeonato | Contador de partidos y tabla de rivales propia; la secundaria indica el rival a la principal. |
+| Juntos | Diez puntos de lectura del mando cambiados para que dos jugadores del mismo equipo sean humanos; la CPU secundaria elige el futbolista del segundo jugador y dibuja su cursor. |
+| Logotipo | Tiles de fondo libres (0x300-0x391), registros de filas nuevos y paleta 13 del fondo; logotipo pequeño en dos mapas. |
+
+## Pruebas
+
+Las pruebas se hicieron con MAME 0.264 sin pantalla (`-video none`) y scripts Lua (`-autoboot_script`). Las ROMs modificadas necesitan `skip_warnings 1` en `ui.ini`.
+
+| Script | Qué comprueba |
+|---|---|
+| `vic.lua` | Fuerza ganar la final y saca capturas de la pantalla de victoria (con `"matches":{"n":1}`). |
+| `champ2.lua` | Recorre el campeonato ganando cada partido y registra el rival y el campo de cada uno. |
+| `stabc.lua`, `stabs.lua`, `stabt.lua` | Estabilidad del modo «Juntos»: jugadores perdidos, saltos del balón y robos entre compañeros. |
+| `coopt.lua` | Dirección del segundo jugador. |
+| `fgscan.lua`, `codescan.lua` | Qué paletas y caracteres usa cada pantalla. |
+
+Ejemplo:
+
+```
+OUTD=$PWD mame tehkanwc -rompath salida -video none -sound none -nothrottle -autoboot_script tools/pruebas/vic.lua
+```

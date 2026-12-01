@@ -1,0 +1,155 @@
+# Guía del editor
+
+El editor tiene seis apartados. Se hacen en orden, de arriba abajo, pero después del primero puedes volver a cualquiera cuando quieras.
+
+[← Volver al inicio](../README.md)
+
+---
+
+## 1 · Carga la ROM original
+
+![Carga la ROM](img/editor_rom.png)
+
+Pulsa en el recuadro o arrastra tu `tehkanwc.zip` encima.
+
+- Tiene que ser la ROM **original**, el set `tehkanwc` de MAME (Tehkan World Cup, set 1). El editor comprueba los archivos y avisa si alguno no coincide.
+- La ROM no sale de tu ordenador: se lee y se modifica dentro del navegador.
+
+---
+
+## 2 · Empieza desde una plantilla
+
+![Plantillas](img/editor_plantilla.png)
+
+| Plantilla | Qué trae |
+|---|---|
+| **Original** | Los equipos tal como vienen en el juego. |
+| **Selecciones** | Selecciones nacionales. |
+| **Clubes** | Clubes europeos. |
+| **Liga española** | Equipos de la liga española. |
+
+La plantilla reemplaza **todos** los equipos. Después puedes cambiar cualquier cosa.
+
+---
+
+## 3 · Edita los equipos
+
+![Edita los equipos](img/editor_equipos.png)
+
+Arriba hay una pestaña por equipo: **Jugador 1** (tu equipo en el campeonato), **Jugador 2** (el rival en el modo de 2 jugadores) y los **Rivales 1 a 7**. Los cuadraditos de cada pestaña muestran sus colores.
+
+| Campo | Qué hace |
+|---|---|
+| **Nombre** | Tres letras (A-Z). Salen en el marcador, en la presentación y en el resultado final. |
+| **Color del nombre** | Color de las letras en el marcador. |
+| **Camiseta** | Color principal y dibujo: lisa, rayas verticales, rayas horizontales o banda diagonal. |
+| **Color rayas / Color banda** | Segundo color de la camiseta. Solo aparece si eliges un dibujo. |
+| **Pantalón, Medias** | Colores. El botón «original» deja el color que traía el juego. |
+| **Piel, Pelo** | Si no los tocas, se quedan como en el original. |
+| **Portero** | Camiseta, pantalón y medias del portero. Si no los cambias, el pantalón y las medias son los del equipo. |
+| **Colores originales de este equipo** | Deshace los cambios de ese equipo. |
+
+A la derecha ves cómo queda: los jugadores en el campo, el portero, la foto de presentación y el nombre en el marcador.
+
+Límites del juego original:
+
+- En una misma versión puede haber como mucho **dos tipos de dibujo distintos**. Por ejemplo, rayas verticales y banda sí, pero no las tres a la vez. El editor avisa si te pasas.
+- En la **foto de presentación** solo se ven las rayas verticales. Los demás dibujos salen lisos.
+- En la **foto de la pantalla de victoria** se ven las rayas verticales y las horizontales. La banda diagonal sale lisa.
+
+---
+
+## 4 · Campeonato, balón y campo
+
+![Campeonato, balón y campo](img/editor_campo.png)
+
+### Balón
+Elige el color del balón y el de sus manchas. La vista previa lo muestra en todos sus tamaños.
+
+### Partidos del campeonato
+- Elige cuántos partidos tiene el campeonato, de **1 a 14**. El último es siempre la final.
+- En cada partido eliges el **rival**. Puedes repetir equipos.
+- La fila **2 jugadores** es el campo del partido uno contra otro.
+
+### Estado del campo
+Cada partido puede tener su propio campo:
+
+| Estado | Qué pasa |
+|---|---|
+| **Normal** | Césped normal. |
+| **Lluvia (barro)** | Charcos de barro. Eliges **dónde** salen (repartidos, en las áreas, en el centro, por las bandas, o áreas y centro) y **cuántos** (de muy pocos a muchísimos). |
+| **Nieve leve** | Manchas de nieve, con las mismas opciones que la lluvia. |
+| **Nieve fuerte** | Todo el campo nevado. |
+
+La vista de la derecha muestra el campo del partido que estás cambiando.
+
+![El campo en el juego](img/juego_campo.png)
+
+### Barro y nieve
+- **Conducir**: cuánto más lento va el jugador que lleva el balón al pisar barro o nieve. El máximo es un 35 %.
+- **Balón**: cuánta velocidad pierde el balón al rodar por encima en medio segundo.
+- **Se pierde el balón** (solo con barro): si conduces por un charco, se te escapa el balón.
+- Con nieve fuerte, los efectos de la nieve se aplican en todo el campo.
+
+---
+
+## 5 · Opciones
+
+![Opciones](img/editor_opciones.png)
+
+### Pase corto
+![Pase corto](img/controles.svg)
+
+### Entradas
+Cuando el rival tiene el balón, pulsa el botón y tu jugador se tira al suelo a por él.
+
+### Tiros con efecto
+Justo después de un tiro o de un pase bombeado, mueve el control hacia un lado y el balón se curva hacia ese lado. Si no lo mueves, sale recto. Hay cuatro niveles: sin efecto, suave, normal y fuerte.
+
+![Trayectorias con efecto](img/efecto.png)
+
+### Logotipo «El Templo del Arcade»
+Sustituye el logotipo de la pantalla de inicio y el pequeño de la pantalla de la copa. Si lo desmarcas, queda el original.
+
+### Botón de 2 jugadores
+![Juntos contra la máquina](img/juntos.svg)
+
+- **Uno contra otro (original)**: el botón de 2 jugadores es un partido entre dos personas.
+- **Juntos contra la máquina**: el botón de 2 jugadores empieza el campeonato con los dos mandos en tu equipo. Cada mando lleva a un futbolista distinto, y el del segundo jugador también tiene su cursor. Si uno le pasa el balón al futbolista del otro, cada uno sigue con el suyo. Los compañeros pueden quitarse el balón al chocar. El botón de 1 jugador funciona como siempre.
+
+---
+
+## 6 · Descarga
+
+![Descarga](img/editor_descarga.png)
+
+| Botón | Qué descarga |
+|---|---|
+| **Descargar paquete para MAME (.zip)** | Todo lo necesario para jugar: `jugar_<nombre>.bat`, `LEEME_<nombre>.txt` y la carpeta `tehkan_<nombre>/` con la ROM modificada. |
+| **Solo tehkanwc.zip** | Solo la ROM modificada, para usarla a tu manera. |
+| **Guardar mis equipos (.json)** | Guarda todo lo que has configurado en un archivo. |
+| **Cargar equipos (.json)** | Recupera un archivo guardado antes. |
+
+**Nombre de la versión** se usa en los nombres de los archivos. Así puedes tener varias versiones a la vez, por ejemplo `jugar_liga.bat` y `jugar_mundial.bat`.
+
+### Cómo jugar
+1. Descomprime el paquete **dentro de la carpeta de MAME**, donde está `mame.exe`.
+2. Haz doble clic en `jugar_<nombre>.bat`. Usa su propia carpeta `tehkan_<nombre>` y no toca tu `roms\tehkanwc.zip`.
+3. MAME avisa de que el checksum es incorrecto. Es normal: pulsa una tecla y el juego arranca.
+4. No lo abras desde el menú de MAME, porque ahí rechaza las ROMs modificadas.
+
+En Linux o macOS no se usa el `.bat`. Ejecuta el mismo comando desde la carpeta de MAME:
+
+```
+mame tehkanwc -rompath "tehkan_<nombre>;roms" -skip_gameinfo
+```
+
+---
+
+## Preguntas frecuentes
+
+**El editor dice que la ROM no es la original.** El editor solo acepta el set `tehkanwc` original. Otros sets del juego o ROMs ya modificadas no valen.
+
+**¿Puedo jugar 4 personas?** No. La máquina solo tiene dos controles.
+
+**He cambiado la ROM y en MAME sigue igual.** Comprueba que lo abres con el `.bat` del paquete nuevo y no desde el menú de MAME.

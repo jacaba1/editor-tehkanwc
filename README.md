@@ -33,6 +33,7 @@ La guía completa, con capturas de cada apartado, está en **[docs/GUIA.md](docs
 | 🤕 | **Resbalones** | Si el jugador con el balón pisa demasiado tiempo el barro, los charcos o la nieve leve, se cae deslizándose y pierde el balón. Se puede desactivar o elegir pocos, normales o muchos. |
 | ⚽ | **Balón** | Color del balón y de sus manchas. |
 | 🎮 | **Pase corto** | Toque rápido para pase raso, mantener para pase bombeado y mantener más para tiro fuerte. |
+| ⚽ | **Largo del pase raso** | Normal, +10 %, +20 % o +30 % más largo. Solo cambia tus pases, no los de la máquina. |
 | 🎯 | **Pase bombeado** | Más corto o más largo (de −50 % a +50 %, en pasos de 10), o que llegue más lejos cuanto más mantengas el botón. |
 | 🌀 | **Tiros con efecto** | Tras chutar, mueve el control hacia un lado y el balón se curva. |
 | 🦵 | **Entradas** | Cuando el rival tiene el balón, pulsa el botón y tu jugador se tira al suelo a por él. |

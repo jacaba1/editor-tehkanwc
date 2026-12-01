@@ -112,6 +112,7 @@ function shades(c, fs) {
   return [].concat(...fs.map(f => sc(c, f)));
 }
 const F2 = [0.67, 1.0], F3 = [0.67, 0.87, 1.0];
+const SPASS_TAB = 0x10b3, SPASS_STEPS = [0, 10, 20, 30];
 function put(d, at, bytes) { for (let i = 0; i < bytes.length; i++) d[at + i] = bytes[i]; }
 function get(d, at, n) { return Array.from(d.slice(at, at + n)); }
 function eq(a, b) { return a.length === b.length && a.every((v, i) => v === b[i]); }
@@ -530,6 +531,16 @@ function build(files, cfg) {
     patch(main, 0x66ec, [0x79, 0xcb, 0x3f, 0x81, 0xc6, 0x0c], [0x3a, LOBV & 255, LOBV >> 8, 0, 0, 0]);
     patch(main, 0x6558, Array.from(hex('dd361a02dd361b04')), Array.from(hex('dd361a02dd361b0e')));
     patch(main, 0x6561, Array.from(hex('dd351bc0')), Array.from(hex('cd49ce00')));
+    if (+cfg.spass && SPASS_STEPS.includes(+cfg.spass)) {
+      // longer ground pass: scaled copy of ball speed table 663f (16 entries, human index <= SHORTMAG=13)
+      // in the unused ROM copy of bg palette 14 (main 10b3-10d2), used only by the human pass at 65d1/65e3
+      const k = Math.sqrt(1 + cfg.spass / 100), tb = []; // constant rolling friction: distance ~ speed^2
+      for (let i = 0; i < 16; i++) { const v = Math.round((0xc0 + 0x30 * i) * k); tb.push(v & 255, v >> 8); }
+      for (let i = 0; i < 32; i++) if (main[SPASS_TAB + i] !== 0) throw new Error('twc-1 inesperada (pase corto)');
+      put(main, SPASS_TAB, tb);
+      patch(main, 0x65d5, [0x3f, 0x66], [SPASS_TAB & 255, SPASS_TAB >> 8]);
+      patch(main, 0x65e7, [0x3f, 0x66], [SPASS_TAB & 255, SPASS_TAB >> 8]);
+    }
   }
   if (cfg.tackle) patch(main, 0x61ba, [0xfd, 0x2a, 0x20, 0xc2], [0xcd, 0xd9, 0xcd, 0x00]);
   if (cfg.spin) patch(main, 0x519c, [0xdd, 0x21, 0x80, 0xcd], [0xcd, 0x4c, 0xce, 0x00]);

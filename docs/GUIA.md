@@ -127,6 +127,16 @@ La vista de la derecha muestra el campo del partido que estás cambiando.
 ### Pase corto
 ![Pase corto](img/controles.svg)
 
+### Largo del pase raso
+Solo funciona con el pase corto activado. Cambia cuánto llega el balón con el toque rápido.
+
+| Opción | Qué pasa |
+|---|---|
+| **Normal** | Como el original. |
+| **+10 % / +20 % / +30 %** | El balón sale más fuerte y rueda más lejos: un 10, 20 o 30 % más de distancia. |
+
+Solo cambia tus pases. Los pases de la máquina siguen igual. Se suma al efecto del césped (el corto ya hace que el balón ruede más).
+
 ### Pase bombeado
 Solo funciona con el pase corto activado.
 

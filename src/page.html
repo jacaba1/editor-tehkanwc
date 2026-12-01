@@ -178,6 +178,10 @@ ol{padding-left:20px;margin:6px 0}
 <section class="card">
   <h2>4 · Opciones</h2>
   <label class="chk"><input type="checkbox" id="passes" checked><span><b>Pase corto</b><br><span class="note">Toque rápido = pase raso, mantener = pase bombeado, mantener más = tiro fuerte. Sin marcar, el control es el original.</span></span></label>
+  <div class="chk" style="margin-top:10px"><span style="width:18px"></span><span><label for="spass"><b>Largo del pase raso</b></label>
+    <select id="spass" style="font:inherit;margin-left:8px;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
+      <option value="0">Normal</option><option value="10">+10 %</option><option value="20">+20 %</option><option value="30">+30 % (el más largo)</option></select><br>
+    <span class="note">Cuánto llega el balón con el toque rápido (pase raso). Sale más fuerte y rueda más lejos. Solo cambia tus pases, los de la máquina siguen igual. Necesita el pase corto.</span></span></div>
   <div class="chk" style="margin-top:10px"><span style="width:18px"></span><span><label for="lob"><b>Pase bombeado</b></label>
     <select id="lob" style="font:inherit;margin-left:8px;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
       <option value="-50">−50 % (el más corto)</option><option value="-40">−40 %</option><option value="-30">−30 %</option><option value="-20">−20 %</option><option value="-10">−10 %</option><option value="0">Normal</option><option value="10">+10 %</option><option value="20">+20 %</option><option value="30">+30 %</option><option value="40">+40 %</option><option value="50">+50 % (el más largo)</option><option value="var">Según lo que mantengas el botón</option></select><br>
@@ -230,7 +234,7 @@ const toHex=c=>'#'+c.map(v=>(v*17).toString(16).padStart(2,'0')).join('');
 const fromHex=h=>[1,3,5].map(i=>Math.round(parseInt(h.substr(i,2),16)/17));
 const clone=o=>JSON.parse(JSON.stringify(o));
 function blank(){const t=()=>({name:'',label:0,shirt:null,shorts:null,socks:null,skin:null,hair:null});
-  const c={p1:t(),p2:t(),opp:[0,1,2,3,4,5,6].map(t),passes:true,lob:0,spin:128,tackle:true,coop:false,logo:false,ball:null,weather:null,wpat:null,wamt:null,fx:null,matches:null};
+  const c={p1:t(),p2:t(),opp:[0,1,2,3,4,5,6].map(t),passes:true,lob:0,spass:0,spin:128,tackle:true,coop:false,logo:false,ball:null,weather:null,wpat:null,wamt:null,fx:null,matches:null};
   c.p1.name='RED';c.p1.label=2;c.p2.name='BLU';c.p2.label=1;
   ['SCO','ENG','BRA','FRA','NED','ARG','FRG'].forEach((n,i)=>{c.opp[i].name=n;c.opp[i].label=[1,0,6,1,3,5,0][i]});
   return c;}
@@ -277,7 +281,8 @@ $('pattern').onchange=e=>{const t=team(cur),s=effShirt(cur),v=e.target.value;t.s
 $('name').oninput=e=>{team(cur).name=C.cleanName(e.target.value).trim();changed(true)};
 $('name').onblur=()=>{$('name').value=team(cur).name};
 $('resetTeam').onclick=()=>{const t=team(cur);t.shirt=t.shorts=t.socks=t.skin=t.hair=null;t.gk=null;changed()};
-$('passes').onchange=e=>{cfg.passes=e.target.checked;$('lob').disabled=!cfg.passes;changed(true)};
+$('passes').onchange=e=>{cfg.passes=e.target.checked;$('lob').disabled=$('spass').disabled=!cfg.passes;changed(true)};
+$('spass').onchange=e=>{cfg.spass=+e.target.value;changed(true)};
 $('lob').onchange=e=>{const v=e.target.value;cfg.lob=v==='var'?'var':+v;changed(true)};
 $('spin').onchange=e=>{cfg.spin=+e.target.value;changed(true)};
 $('tackle').onchange=e=>{cfg.tackle=e.target.checked;changed(true)};
@@ -342,7 +347,7 @@ $('pickTeam').onchange=e=>{const v=e.target.value;if(v==='')return;const r=KITDB
   let warn='';if(sty&&others.size>=2&&!others.has(sty)){t.shirt={a:t.shirt.a,b:null};warn=' Ya hay 2 tipos de franjas en esta versión, así que la camiseta queda lisa.';}
   $('pickNote').textContent=r[1]+' aplicado.'+warn+(r[8]?' Nota: '+r[8]+'.':'');e.target.value='';changed();};
 document.querySelectorAll('#presets').forEach(el=>el.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;
-  const p=b.dataset.p, keep={matches:cfg.matches,passes:cfg.passes,lob:cfg.lob,spin:cfg.spin,tackle:cfg.tackle,coop:cfg.coop,logo:cfg.logo,ball:cfg.ball,weather:cfg.weather,grass:cfg.grass,wpat:cfg.wpat,wamt:cfg.wamt,fx:cfg.fx};
+  const p=b.dataset.p, keep={matches:cfg.matches,passes:cfg.passes,lob:cfg.lob,spass:cfg.spass,spin:cfg.spin,tackle:cfg.tackle,coop:cfg.coop,logo:cfg.logo,ball:cfg.ball,weather:cfg.weather,grass:cfg.grass,wpat:cfg.wpat,wamt:cfg.wamt,fx:cfg.fx};
   cfg=p==='original'?blank():clone(PRESETS[p]); Object.assign(cfg,keep); changed();});
 function buildSwatches(){const sw=$('labelsw');sw.innerHTML='';labelRGB.forEach((c,i)=>{const b=document.createElement('button');b.style.background=toHex(c);b.title=LABELS[i];b.setAttribute('aria-label',LABELS[i]);b.onclick=()=>{team(cur).label=i;changed()};sw.append(b)})}
 
@@ -381,6 +386,7 @@ function renderAll(){
   FIELDS.forEach(f=>{$('c_'+f).value=toHex(t[f]||o[f]);$('o_'+f).textContent=t[f]?'':'(original)';$('r_'+f).classList.toggle('hidden',!t[f]);});
   $('passes').checked=cfg.passes!==false;
   if(cfg.lob===undefined)cfg.lob=0; $('lob').value=String(cfg.lob); $('lob').disabled=cfg.passes===false;
+  if(![0,10,20,30].includes(+cfg.spass))cfg.spass=0; $('spass').value=String(cfg.spass); $('spass').disabled=cfg.passes===false;
   if(cfg.spin===undefined)cfg.spin=128; $('spin').value=String(cfg.spin);
   if(cfg.tackle===undefined)cfg.tackle=true; $('tackle').checked=cfg.tackle;
   $('coop').value=cfg.coop?'1':'0';

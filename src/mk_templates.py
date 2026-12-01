@@ -16,7 +16,7 @@ w,wl=asm('weather.asm','DSLOP: equ 0%04xh\n'%bl['dslop'])
 print('hook',len(hook),'blob',len(blob),'tack',len(tack),'code',len(code),'end %x'%(0x5100+len(code)))
 print('OTAB_OFF',len(hook)+bl['otab']-0xce40,'SPRATE_OFF',len(hook)+bl['sprate']+1-0xce40,'dslow %x'%bl['dslow'])
 print('weather len',len(w),'wend %x'%wl['wend'], {k:hex(v) for k,v in wl.items() if k in('wx','rowhk','balat','wcfg')})
-assert wl['wend']<=0x5700
+assert wl['wend']<=0x7e00
 cp,cl=asm('coop.asm')
 print('coop len',len(cp),'cend %x'%cl['cend'],'cchk %x'%cl['cchk'],'SPOWN_OFF',len(hook)+bl['spown']+1-0xce40)
 assert cl['cend']<=0x5b00

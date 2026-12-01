@@ -84,10 +84,10 @@ Paletas en formato xBGR444 big-endian. La RAM compartida está en C800-CFFF. La 
 | Pase bombeado | La velocidad vertical del globo humano (main 66EC, 108 en el original) se lee de un byte de RAM libre (C5F0). Lo escribe un código de 13 bytes en main 6548, que aprovecha el hueco que deja el pase corto: `V = A − r·S`, donde r son los frames que faltaban para el tiro fuerte al soltar el botón. Con S = 0 la fuerza es fija. |
 | Efecto | Rutina en RAM compartida que curva la velocidad del balón tras el tiro. |
 | Entradas | Pone al jugador humano en el estado de entrada que usa la CPU. |
-| Campo y balón | Código en la CPU secundaria que pinta charcos y nieve por partido, frena al balón y al jugador y cambia la paleta del balón. |
+| Campo y balón | Código en la CPU secundaria (en 7a00; en 5408 queda un salto) que pinta barro, charcos y nieve por partido, frena al balón y al jugador y cambia la paleta del balón. Los charcos de agua usan la paleta 13 del fondo, libre durante los partidos; `BLUET` (7e00, 32 bytes por partido) dice qué bloques de 4×4 tiles son agua. El césped (bits 4-5 de cada byte de `WCFG`) cambia los verdes de las paletas 0 y 11 y empuja o frena el balón cuando rueda. Los resbalones cuentan los fotogramas del jugador con el balón sobre una mancha y lo ponen en el estado de entrada (6) ya iniciado. |
 | Campeonato | Contador de partidos y tabla de rivales propia; la secundaria indica el rival a la principal. |
 | Juntos | Diez puntos de lectura del mando cambiados para que dos jugadores del mismo equipo sean humanos; la CPU secundaria elige el futbolista del segundo jugador y dibuja su cursor. |
-| Logotipo (desactivado; `cfg.logo` se fuerza a `false` en la página) | Tiles de fondo libres (0x300-0x391), registros de filas nuevos y paleta 13 del fondo; logotipo pequeño en dos mapas. |
+| Logotipo (ya no se usa: su sitio en la ROM secundaria, 7a00, lo ocupa ahora el código del campo) | Tiles de fondo libres (0x300-0x391), registros de filas nuevos y paleta 13 del fondo; logotipo pequeño en dos mapas. |
 
 ## Pruebas
 
@@ -97,6 +97,8 @@ Las pruebas se hicieron con MAME 0.264 sin pantalla (`-video none`) y scripts Lu
 |---|---|
 | `vic.lua` | Fuerza ganar la final y saca capturas de la pantalla de victoria (con `"matches":{"n":1}`). |
 | `champ2.lua` | Recorre el campeonato ganando cada partido y registra el rival y el campo de cada uno. |
+| `slip.lua` | Resbalones: cuándo se caen los jugadores y su estado. |
+| `roll.lua`, `fric.lua` | Velocidad del balón según el césped. |
 | `stabc.lua`, `stabs.lua`, `stabt.lua` | Estabilidad del modo «Juntos»: jugadores perdidos, saltos del balón y robos entre compañeros. |
 | `coopt.lua` | Dirección del segundo jugador. |
 | `fgscan.lua`, `codescan.lua` | Qué paletas y caracteres usa cada pantalla. |

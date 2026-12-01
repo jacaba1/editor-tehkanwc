@@ -28,7 +28,9 @@ La guía completa, con capturas de cada apartado, está en **[docs/GUIA.md](docs
 | 🎽 | **Equipaciones** | Camiseta lisa, con rayas verticales u horizontales o con banda diagonal (como mucho dos de estos tipos de franja en cada versión). También pantalón, medias, piel, pelo y la equipación del portero. |
 | 🖼️ | **Fotos** | La foto de presentación de cada equipo y la foto de la pantalla de victoria salen con las equipaciones que elijas. |
 | 🏆 | **Campeonato** | De 1 a 14 partidos, con el rival de cada uno a tu elección. Se pueden repetir rivales. |
-| 🌧️ | **Campo** | En cada partido el campo puede estar normal, con lluvia (charcos de barro), con nieve leve o con nieve fuerte. Tú decides dónde salen las manchas, cuántas hay y cuánto frenan. |
+| 🌧️ | **Campo** | En cada partido el campo puede estar normal, con lluvia (manchas de barro), con barro con charcos (manchas marrones y charcos azul claro), con nieve leve o completamente nevado. Tú decides dónde salen las manchas, cuántas hay y cuánto frenan. |
+| 🌱 | **Césped** | En cada partido, césped corto (verde más claro, el balón rueda un 10 % más), normal, alto (más oscuro, un 10 % menos) o muy alto (aún más oscuro, un 20 % menos). |
+| 🤕 | **Resbalones** | Si el jugador con el balón pisa demasiado tiempo el barro, los charcos o la nieve leve, se cae deslizándose y pierde el balón. Se puede desactivar o elegir pocos, normales o muchos. |
 | ⚽ | **Balón** | Color del balón y de sus manchas. |
 | 🎮 | **Pase corto** | Toque rápido para pase raso, mantener para pase bombeado y mantener más para tiro fuerte. |
 | 🎯 | **Pase bombeado** | Más corto o más largo (de −50 % a +50 %, en pasos de 10), o que llegue más lejos cuanto más mantengas el botón. |
@@ -45,9 +47,13 @@ La guía completa, con capturas de cada apartado, está en **[docs/GUIA.md](docs
 |---|
 | ![Presentación](docs/img/juego_liga.png) |
 
-| Campo con barro, nieve leve y nieve fuerte | Pantalla de victoria con la equipación elegida |
+| Campo con barro, nieve leve y campo nevado | Pantalla de victoria con la equipación elegida |
 |---|---|
 | ![Campo](docs/img/juego_campo.png) | ![Victoria](docs/img/juego_victoria.png) |
+
+**Barro con charcos y césped corto, nieve leve con césped muy alto, y un jugador que se resbala en el barro:**
+
+![Charcos, césped y resbalones](docs/img/juego_charcos.png)
 
 **Los jugadores en el campo**, con rayas verticales, rayas horizontales y banda diagonal:
 

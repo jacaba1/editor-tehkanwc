@@ -143,7 +143,14 @@ ol{padding-left:20px;margin:6px 0}
   </div>
   <div class="wgrid">
     <div>
-      <p class="note" style="margin:0 0 8px">Estado del campo en cada partido. <b>Lluvia</b>: charcos de barro. <b>Nieve leve</b>: manchas de nieve. <b>Nieve fuerte</b>: todo el campo nevado. Con lluvia o nieve leve eliges dónde salen las manchas y cuántas; cada partido tiene su propio dibujo.</p>
+      <div class="note" style="margin:0 0 10px">Cada partido tiene su propio campo:
+        <ul style="margin:4px 0 0;padding-left:18px">
+          <li><b>Lluvia (barro)</b>: manchas de barro marrón.</li>
+          <li><b>Barro con charcos</b>: manchas de barro marrón y charcos de agua azul claro, con sus propios ajustes.</li>
+          <li><b>Nieve leve</b>: manchas de nieve.</li>
+          <li><b>Campo nevado</b>: todo el campo cubierto de nieve.</li>
+          <li><b>Césped</b>: corto (verde más claro, el balón rueda un 10 % más), normal, alto (más oscuro, un 10 % menos) o muy alto (aún más oscuro, un 20 % menos).</li>
+        </ul>Con barro, charcos o nieve leve eliges dónde salen las manchas y cuántas.</div>
       <div class="row" style="margin-bottom:10px"><label for="nmatch"><b>Partidos del campeonato</b></label><select id="nmatch" class="sel"></select>
         <span class="note">Elige el rival de cada partido; puedes repetir equipos.</span></div>
       <div class="rounds" id="rounds"></div>
@@ -152,11 +159,17 @@ ol{padding-left:20px;margin:6px 0}
         <div class="row"><label for="fx_mud_pl" class="note">conducir</label><select id="fx_mud_pl" class="sel"></select>
           <label for="fx_mud_ball" class="note">balón</label><select id="fx_mud_ball" class="sel"></select>
           <label class="chk" style="align-items:center"><input type="checkbox" id="fx_mud_lose" style="margin:0"><span class="note">se pierde el balón</span></label></div>
+        <b>Charcos</b>
+        <div class="row"><label for="fx_wat_pl" class="note">conducir</label><select id="fx_wat_pl" class="sel"></select>
+          <label for="fx_wat_ball" class="note">balón</label><select id="fx_wat_ball" class="sel"></select>
+          <label class="chk" style="align-items:center"><input type="checkbox" id="fx_wat_lose" style="margin:0"><span class="note">se pierde el balón</span></label></div>
         <b>Nieve</b>
         <div class="row"><label for="fx_snow_pl" class="note">conducir</label><select id="fx_snow_pl" class="sel"></select>
           <label for="fx_snow_ball" class="note">balón</label><select id="fx_snow_ball" class="sel"></select></div>
+        <b><label for="fx_slip">Resbalones</label></b>
+        <div class="row"><select id="fx_slip" class="sel"><option value="0">No</option><option value="1">Pocos</option><option value="2">Normales</option><option value="3">Muchos</option></select></div>
       </div>
-      <p class="note" style="margin:6px 0 0"><b>Conducir</b>: cuánto más lento va, aproximadamente, el jugador que lleva el balón al pisar barro o nieve (35% es el máximo). <b>Balón</b>: cuánta velocidad pierde el balón rodando por el barro o la nieve en medio segundo. Con nieve fuerte se aplica en todo el campo.</p>
+      <p class="note" style="margin:6px 0 0"><b>Conducir</b>: cuánto más lento va, aproximadamente, el jugador que lleva el balón al pisar barro, charcos o nieve (35 % es el máximo). <b>Balón</b>: cuánta velocidad pierde el balón al rodar por encima en medio segundo. <b>Se pierde el balón</b>: al entrar conduciendo en una mancha, se escapa el balón. <b>Resbalones</b>: si el jugador con el balón se queda demasiado tiempo pisando barro, charcos o nieve leve, se resbala, cae al suelo deslizándose y pierde el balón; con «Muchos» basta menos tiempo. En el campo nevado no hay resbalones, pero la nieve frena en todo el campo.</p>
     </div>
     <div class="pitchbox"><canvas id="cv_pitch"></canvas><span id="pitchcap"></span></div>
   </div>
@@ -277,7 +290,7 @@ let pitchRound=0;
 const SL2P=C.MAXM;
 const slotName=i=>i===SL2P?'2 jugadores':'Partido '+(i+1)+(i===C.matchesOf(cfg).n-1?' (final)':'');
 const opt=(sel,list)=>{sel.innerHTML='';list.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o)})};
-function normalize(){cfg.matches=C.matchesOf(cfg);cfg.weather=C.slots(cfg.weather,0);cfg.wpat=C.slots(cfg.wpat,'rep');cfg.wamt=C.slots(cfg.wamt,3);}
+function normalize(){cfg.matches=C.matchesOf(cfg);cfg.weather=C.slots(cfg.weather,0);cfg.grass=C.slots(cfg.grass,1);cfg.wpat=C.slots(cfg.wpat,'rep');cfg.wamt=C.slots(cfg.wamt,3);}
 const arr=k=>{normalize();return cfg[k];};
 let builtN=-1,builtCoop=null;
 function slotList(){const n=C.matchesOf(cfg).n,l=[];for(let i=0;i<n;i++)l.push(i);if(!cfg.coop)l.push(SL2P);return l;}
@@ -290,25 +303,29 @@ function buildRounds(){const r=$('rounds');r.innerHTML='';builtN=C.matchesOf(cfg
   const els=[];
   if(i!==SL2P){const t=document.createElement('select');t.id='wt'+i;t.setAttribute('aria-label','Rival, '+slotName(i));
     opt(t,[0,1,2,3,4,5,6].map(k=>[k,'Rival '+(k+1)]));t.onchange=()=>{normalize();cfg.matches.seq[i]=+t.value;pitchRound=i;changed()};els.push(t);}
-  const s=document.createElement('select');s.id='wr'+i;opt(s,C.WEATHERS.map((w,k)=>[k,w]));
+  const s=document.createElement('select');s.id='wr'+i;s.setAttribute('aria-label','Estado del campo, '+slotName(i));opt(s,C.WEATHERS.map((w,k)=>[k,w]));
+  const g=document.createElement('select');g.id='wg'+i;g.setAttribute('aria-label','Césped, '+slotName(i));opt(g,C.GRASSES.map((w,k)=>[k,w]));
   const p=document.createElement('select');p.id='wp'+i;p.setAttribute('aria-label','Dónde salen las manchas, '+slotName(i));opt(p,C.PATTERNS);
   const a=document.createElement('select');a.id='wa'+i;a.setAttribute('aria-label','Cantidad de manchas, '+slotName(i));opt(a,C.AMOUNTS.map((t,k)=>[k+1,t]));
   const set=(k,v)=>{arr(k)[i]=v;pitchRound=i;changed()};
-  s.onchange=()=>set('weather',+s.value);p.onchange=()=>set('wpat',p.value);a.onchange=()=>set('wamt',+a.value);
-  els.push(s,p,a);els.forEach(e=>e.onfocus=()=>{if(pitchRound!==i){pitchRound=i;renderAll()}});
+  s.onchange=()=>set('weather',+s.value);p.onchange=()=>set('wpat',p.value);a.onchange=()=>set('wamt',+a.value);g.onchange=()=>set('grass',+g.value);
+  els.push(s,g,p,a);els.forEach(e=>e.onfocus=()=>{if(pitchRound!==i){pitchRound=i;renderAll()}});
   box.append(...els);r.append(l,box);});}
 function buildFx(){
   opt($('nmatch'),Array.from({length:C.MAXM},(_,k)=>[k+1,String(k+1)]));
   $('nmatch').onchange=e=>{normalize();cfg.matches.n=+e.target.value;changed()};
   const pl=Object.keys(C.PL_LEVELS).map(Number).sort((x,y)=>x-y).map(v=>[v,v?v+'% más lento':'Normal']);
   const bl=Object.keys(C.BALL_LEVELS).map(Number).sort((x,y)=>x-y).map(v=>[v,v?'frena '+v+'%':'No frena']);
-  opt($('fx_mud_pl'),pl);opt($('fx_snow_pl'),pl);opt($('fx_mud_ball'),bl);opt($('fx_snow_ball'),bl);
+  opt($('fx_mud_pl'),pl);opt($('fx_snow_pl'),pl);opt($('fx_mud_ball'),bl);opt($('fx_snow_ball'),bl);opt($('fx_wat_pl'),pl);opt($('fx_wat_ball'),bl);
+  $('fx_wat_pl').onchange=e=>fxset('water','pl',+e.target.value);$('fx_wat_ball').onchange=e=>fxset('water','ball',+e.target.value);
+  $('fx_wat_lose').onchange=e=>fxset('water','lose',e.target.checked);
+  $('fx_slip').onchange=e=>{cfg.fx=fxCur();cfg.fx.slip=+e.target.value;changed(true)};
   const fxset=(w,k,v)=>{cfg.fx=fxCur();cfg.fx[w][k]=v;changed(true)};
   $('fx_mud_pl').onchange=e=>fxset('mud','pl',+e.target.value);$('fx_mud_ball').onchange=e=>fxset('mud','ball',+e.target.value);
   $('fx_mud_lose').onchange=e=>fxset('mud','lose',e.target.checked);
   $('fx_snow_pl').onchange=e=>fxset('snow','pl',+e.target.value);$('fx_snow_ball').onchange=e=>fxset('snow','ball',+e.target.value);}
 buildFx();
-function fxCur(){const f=cfg.fx||{};return {mud:Object.assign({},C.FX_DEFAULT.mud,f.mud),snow:Object.assign({},C.FX_DEFAULT.snow,f.snow)};}
+function fxCur(){const f=cfg.fx||{};return {mud:Object.assign({},C.FX_DEFAULT.mud,f.mud),snow:Object.assign({},C.FX_DEFAULT.snow,f.snow),water:Object.assign({},C.FX_DEFAULT.water,f.water),slip:f.slip|0};}
 $('folder').oninput=()=>{document.querySelectorAll('.fn').forEach(s=>s.textContent=folderName())};
 function folderName(){return ($('folder').value||'mio').toLowerCase().replace(/[^a-z0-9_-]/g,'')||'mio';}
 PRESET_LIST.forEach(([k,t])=>{const b=document.createElement('button');b.dataset.p=k;b.textContent=t;$('presets').append(b)});
@@ -325,7 +342,7 @@ $('pickTeam').onchange=e=>{const v=e.target.value;if(v==='')return;const r=KITDB
   let warn='';if(sty&&others.size>=2&&!others.has(sty)){t.shirt={a:t.shirt.a,b:null};warn=' Ya hay 2 tipos de franjas en esta versión, así que la camiseta queda lisa.';}
   $('pickNote').textContent=r[1]+' aplicado.'+warn+(r[8]?' Nota: '+r[8]+'.':'');e.target.value='';changed();};
 document.querySelectorAll('#presets').forEach(el=>el.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;
-  const p=b.dataset.p, keep={matches:cfg.matches,passes:cfg.passes,lob:cfg.lob,spin:cfg.spin,tackle:cfg.tackle,coop:cfg.coop,logo:cfg.logo,ball:cfg.ball,weather:cfg.weather,wpat:cfg.wpat,wamt:cfg.wamt,fx:cfg.fx};
+  const p=b.dataset.p, keep={matches:cfg.matches,passes:cfg.passes,lob:cfg.lob,spin:cfg.spin,tackle:cfg.tackle,coop:cfg.coop,logo:cfg.logo,ball:cfg.ball,weather:cfg.weather,grass:cfg.grass,wpat:cfg.wpat,wamt:cfg.wamt,fx:cfg.fx};
   cfg=p==='original'?blank():clone(PRESETS[p]); Object.assign(cfg,keep); changed();});
 function buildSwatches(){const sw=$('labelsw');sw.innerHTML='';labelRGB.forEach((c,i)=>{const b=document.createElement('button');b.style.background=toHex(c);b.title=LABELS[i];b.setAttribute('aria-label',LABELS[i]);b.onclick=()=>{team(cur).label=i;changed()};sw.append(b)})}
 
@@ -373,12 +390,13 @@ function renderAll(){
   draw($('cv_ball'),C.renderBall(built,[0x12,0x22,0x34,0x46]),3);
   $('nmatch').value=String(cfg.matches.n);
   slotList().forEach(i=>{const w=cfg.weather[i]|0;$('wr'+i).value=String(w);$('wp'+i).value=cfg.wpat[i]||'rep';$('wa'+i).value=String(cfg.wamt[i]||3);
-    const on=w===1||w===2;$('wp'+i).classList.toggle('hidden',!on);$('wa'+i).classList.toggle('hidden',!on);$('wl'+i).textContent=slotName(i);
+    const on=w===1||w===2||w===4;$('wg'+i).value=String(cfg.grass[i]==null?1:cfg.grass[i]);$('wp'+i).classList.toggle('hidden',!on);$('wa'+i).classList.toggle('hidden',!on);$('wl'+i).textContent=slotName(i);
     if(i!==SL2P){const t=$('wt'+i);[...t.options].forEach((o,k)=>o.textContent=(cfg.opp[k].name||'---')+' (rival '+(k+1)+')');t.value=String(cfg.matches.seq[i]);}});
   const fx=fxCur();$('fx_mud_pl').value=String(fx.mud.pl);$('fx_mud_ball').value=String(fx.mud.ball);$('fx_mud_lose').checked=!!fx.mud.lose;
   $('fx_snow_pl').value=String(fx.snow.pl);$('fx_snow_ball').value=String(fx.snow.ball);
+  $('fx_wat_pl').value=String(fx.water.pl);$('fx_wat_ball').value=String(fx.water.ball);$('fx_wat_lose').checked=!!fx.water.lose;$('fx_slip').value=String(fx.slip);
   const pw=cfg.weather[pitchRound]|0;draw($('cv_pitch'),C.renderPitch(built,pitchRound,2),1);$('cv_pitch').style.width='200px';
-  $('pitchcap').textContent=slotName(pitchRound)+': '+C.WEATHERS[pw];
+  $('pitchcap').textContent=slotName(pitchRound)+': '+C.WEATHERS[pw]+(pw===3?'':', '+C.GRASSES[cfg.grass[pitchRound]|0].toLowerCase());
   // previews
   const scale=Math.min(4,Math.floor((($('cv_spr').parentElement.clientWidth||400)-16)/(16*SPR.length))||2);
   draw($('cv_spr'),C.renderSprites(built,cur,SPR),Math.max(2,scale));

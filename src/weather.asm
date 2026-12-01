@@ -22,6 +22,23 @@ MBL:    equ PARAMS+1        ;  mud: ball brake, sum of v>>4..v>>8 by bits 4..0
 MLOSS:  equ PARAMS+2        ;  mud: 1 = the dribbler loses the ball
 SPL:    equ PARAMS+3        ;  snow: as MPL
 SBL:    equ PARAMS+4        ;  snow: as MBL
+CPL:    equ PARAMS+5        ;  mud with water puddles: as MPL
+CBL:    equ PARAMS+6        ;  as MBL
+CLOSS:  equ PARAMS+7        ;  as MLOSS
+SLIPT:  equ PARAMS+8        ;  frames dribbling on mud/spots before a fall (0 = never)
+GMASK:  equ PARAMS+9        ;  grass 0-3: ball rolling mask (short = push, long = brake)
+; weather 4 (mud with water puddles): records at 5a00 (as PRECS) and 5a40
+; (palette 13, unused during matches, for the light blue puddles); 5a60 =
+; grass shades (3 x 20 bytes: pal0 1-5, pal11 1-5); BLUET (7e00 + match*32):
+; bit c>>2 of byte (row>>2)&31 set = that block of puddles is water
+PREC4:  equ 05a00h
+PAL13R: equ 05a40h
+GSHADE: equ 05a60h
+BLUET:  equ 07e00h          ; 15 x 32 bytes, one table per match
+TB:     equ 0c241h          ; sub RAM (only cleared at boot): blue bits of this row
+CURG:   equ 0c242h          ; grass of this match (0 short, 1 normal, 2 long, 3 very long)
+SLIPC:  equ 0c243h          ; frames the dribbler has been on mud/spots
+BOOSTF: equ 0c244h          ; fricm adds instead of subtracting
 PRECS:  equ 05b00h          ; 4 x 64 bytes: pal0 1-8, pal11 1-5, pal14, spr4 11-12
 BMS:    equ 05c00h          ; 15 bitmaps of 512 bytes: matches 1-14, 2 players
 ; the championship: the main CPU counts matches in KCNT (instead of c0c0);
@@ -36,11 +53,12 @@ TEAM:   equ 0cfech
 CAPB:   equ 0cfedh
 KC:     equ 0cfeeh          ; match number, limited to NM-1
 
-        org 05400h
-wcfg:   db 0,0,0,0,0,0,0,0  ; patched by the editor (rounds 1-7, 2 players)
-        jp wx               ; 5408
-        jp rowhk            ; 540b
-balat:  or b                ; 540e
+; the code lives at 7a00 (free since the title logo option was dropped);
+; the sub IRQ hook still calls 5408, where the editor puts 'jp 7a00'
+        org 07a00h
+        jp wx               ; 7a00
+        jp rowhk            ; 7a03
+balat:  or b                ; 7a06
         and 0f8h
         or 6
         ld (0c051h),a
@@ -56,21 +74,46 @@ rowhk:  ld bc,040h
         ldir
         pop hl
         ld a,(CURW)
-        cp 4
+        cp 5
         ret nc
         ld a,(0c07ch)
 ; hl = videoram row, a = world row
 fixrow: push hl
         and 07fh
+        push af
+        rrca
+        rrca
+        and 01fh
+        ld e,a
+        ld d,0
+        ld a,(CURR)
+        ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,de
+        ld de,BLUET
+        add hl,de
+        ld a,(CURW)
+        cp 4
+        ld a,(hl)
+        jr z,fr_t
+        xor a
+fr_t:   ld (TB),a
+        pop af
         ld l,a
         ld h,0
         add hl,hl
         add hl,hl
         ld a,(CURW)
-        dec a
-        cp 2
-        jr c,fr_bm
-        ld hl,zero4
+        or a
+        jr z,fr_z
+        cp 3
+        jr nz,fr_bm
+fr_z:   ld hl,zero4
         jr fr_go
 fr_bm:  ld a,(CURR)
         add a,a
@@ -91,21 +134,34 @@ fr_bit: inc hl
         ld a,(hl)
         jr c,fr_set
         and 0fh
-        cp 0eh
-        jr nz,fr_nx
+        cp 0dh
+        jr c,fr_nx
         ld a,(hl)
         and 0f0h
         ld (hl),a
         jr fr_nx
 fr_set: and 0fh
         jr nz,fr_nx
+        ld a,b
+        cp 5
+        ld a,(TB)
+        jr nc,fr_lo
+        rrca
+fr_lo:  rrca
         ld a,(hl)
+        jr c,fr_w
         or 0eh
-        ld (hl),a
+        jr fr_st
+fr_w:   or 0dh
+fr_st:  ld (hl),a
 fr_nx:  inc hl
         djnz fr_bit
         pop bc
         inc de
+        ld a,(TB)
+        rrca
+        rrca
+        ld (TB),a
         djnz fr_byte
         ret
 
@@ -173,7 +229,16 @@ wx_r:   ld d,0
         ld hl,WCFG
         add hl,de
         ld a,(hl)
-        cp 4
+        ld b,a
+        rrca
+        rrca
+        rrca
+        rrca
+        and 3
+        ld (CURG),a
+        ld a,b
+        and 7
+        cp 5
         jr c,wx_w
         xor a
 wx_w:   ld hl,CURR
@@ -190,13 +255,17 @@ wx_new: ld (hl),a
         ld a,32
         ld (RSC),a
 wx_pal: ld a,(hl)
+        cp 4
+        push af
+        ld hl,PREC4
+        jr z,wp_4
         rrca
         rrca
         ld l,a
         ld h,0
         ld de,PRECS
         add hl,de
-        ld de,0dc02h
+wp_4:   ld de,0dc02h
         ld bc,16
         ldir
         ld de,0dd62h
@@ -208,6 +277,36 @@ wx_pal: ld a,(hl)
         ld de,0da96h
         ld c,4
         ldir
+        pop af
+        jr nz,wp_g
+        ld hl,PAL13R
+        ld de,0dda0h            ; palette 13: the water puddles
+        ld c,32
+        ldir
+wp_g:   cp 3
+        jr z,wp_d               ; snow-covered pitch: no grass colour
+        ld a,(CURG)
+        cp 1
+        jr z,wp_d
+        jr c,wp_s
+        dec a
+wp_s:   ld e,a                  ; 0 short, 1 long, 2 very long
+        add a,a
+        add a,a
+        add a,e
+        add a,a
+        add a,a                 ; x20
+        ld l,a
+        ld h,0
+        ld de,GSHADE
+        add hl,de
+        ld de,0dc02h
+        ld bc,10
+        ldir
+        ld de,0dd62h
+        ld c,10
+        ldir
+wp_d:
 ; re-colour the rows already on screen, 8 per frame
         ld b,8
 rs_lp:  ld a,(RSC)
@@ -253,8 +352,24 @@ rs_nx:  pop bc
 phys:   ld hl,COOL
         ld a,(hl)
         or a
-        jr z,ph_1
+        jr z,ph_g
         dec (hl)
+; grass length: the rolling ball keeps more (short) or less speed (long)
+ph_g:   ld a,(CURG)
+        ld e,a
+        ld d,0
+        ld hl,GMASK
+        add hl,de
+        or a
+        ld a,(hl)
+        jr nz,ph_gb
+        ld hl,BOOSTF
+        inc (hl)
+        call bfric
+        xor a
+        ld (BOOSTF),a
+        jr ph_1
+ph_gb:  call bfric
 ph_1:   ld a,(CURW)
         or a
         jr z,ph_dry
@@ -262,12 +377,22 @@ ph_1:   ld a,(CURW)
         jr z,ph_on              ; heavy snow: everywhere
         call ontile
         jr nc,ph_dry
+        call slip
 ph_on:  ld a,(CURW)
         cp 1
         jr z,ph_mud
+        cp 4
+        jr z,ph_wat
         ld a,(SBL)
         call bfric
         ld a,(SPL)
+        jr ph_pl
+ph_wat: ld a,(CBL)
+        call bfric
+        ld a,(CLOSS)
+        or a
+        call nz,lose
+        ld a,(CPL)
         jr ph_pl
 ph_mud: ld a,(MBL)
         call bfric
@@ -294,8 +419,41 @@ ph_pl:  or a
         xor a
 ph_s:   ld (DSLOP),a
         ret
-ph_dry: ld a,0c9h
+ph_dry: xor a
+        ld (SLIPC),a
+        ld a,0c9h
         ld (DSLOP),a
+        ret
+
+; on mud / spots: after SLIPT frames with the ball at his feet the dribbler
+; falls (the sliding tackle state) and loses the ball
+slip:   ld a,(SLIPT)
+        or a
+        ret z
+        ld b,a
+        ld a,(0cdc2h)
+        rla
+        jr c,sl_0               ; nobody has the ball
+        ld hl,SLIPC
+        inc (hl)
+        ld a,(hl)
+        cp b
+        ret c
+        ld (hl),0
+        ld a,(COOL)
+        or a
+        ret nz
+        call lose
+        ld a,(COOL)
+        cp 40
+        ret nz                  ; could not take the ball
+        ld (ix+018h),6          ; the sliding tackle, already started
+        ld (ix+019h),0          ; (as main 69ec does after its checks)
+        ld (ix+01ah),4
+        res 5,(ix+0)
+        ret
+sl_0:   xor a
+        ld (SLIPC),a
         ret
 
 ; carry set if the ball is low and on a puddle / snow spot tile
@@ -455,9 +613,13 @@ fm_n:   sra h
         rr l
         djnz fm_l
         pop hl
+        ld a,(BOOSTF)
         or a
+        jr nz,fm_add
         sbc hl,de
-        ex de,hl
+        jr fm_d
+fm_add: add hl,de
+fm_d:   ex de,hl
         pop af
         call nz,negde
         pop hl

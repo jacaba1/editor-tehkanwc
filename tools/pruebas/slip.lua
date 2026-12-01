@@ -9,8 +9,8 @@ sttap=sp:install_write_tap(0xc800,0xcdbf,"s",function(o,d,m) if f<=watch+3 and (
 sttap2=ss0:install_write_tap(0xc800,0xcdbf,"s2",function(o,d,m) if f<=watch+1 then print(string.format("  f=%d SUB w %04x=%02x",f,o,d)) end end)
 local ss=manager.machine.devices[":sub"].spaces["program"]; local mx=0
 emu.register_frame_done(function() f=f+1
- local v=ss:read_u8(0xc243); if v>mx then mx=v end
- if f%500==0 then print(f,"curw",sp:read_u8(0xcdfa),"slipc max",mx,"param slipt",ss:read_u8(0x5708),"curg",ss:read_u8(0xc242),"cdc2",sp:read_u8(0xcdc2)) end
+ local v=ss:read_u8(0xc302); if v>mx then mx=v end
+ if f%500==0 then print(f,"curw",sp:read_u8(0xcdfa),"slipc max",mx,"param slipt",ss:read_u8(0x5708),"curg",ss:read_u8(0xc301),"cdc2",sp:read_u8(0xcdc2)) end
  if f==300 then coin:set_value(1) elseif f==305 then coin:set_value(0) end
  if f==400 then st:set_value(1) elseif f==405 then st:set_value(0) end
  for _,e in ipairs(ev) do if f==e.f+1 or f==e.f+5 or f==e.f+10 or f==e.f+40 then

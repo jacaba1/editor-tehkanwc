@@ -35,11 +35,12 @@ PREC4:  equ 05a00h
 PAL13R: equ 05a40h
 GSHADE: equ 05a60h
 BLUET:  equ 05420h          ; 15 x 32 bytes, one table per match
-TB:     equ 0c241h          ; sub RAM (only cleared at boot): blue bits of this row
-CURG:   equ 0c242h          ; grass of this match (0 short, 1 normal, 2 long, 3 very long)
-SLIPC:  equ 0c243h          ; frames the dribbler has been on mud/spots
-BOOSTF: equ 0c244h          ; fricm adds instead of subtracting
-PSHAD:  equ 0c250h          ; 22 players x 8: x last raw, x written, y last raw, y written
+TB:     equ 0c300h          ; sub RAM (only cleared at boot; c241-c247 belong to co-op): blue bits of this row
+CURG:   equ 0c301h          ; grass of this match (0 short, 1 normal, 2 long, 3 very long, 4 dry)
+SLIPC:  equ 0c302h          ; frames the dribbler has been on mud/spots
+BOOSTF: equ 0c303h          ; fricm adds instead of subtracting
+DRYT:   equ 0c304h          ; frame toggle for the dry grass extra push
+PSHAD:  equ 0c250h          ; 22 players x 8 (c250-c2ff): x last raw, x written, y last raw, y written
 PRECS:  equ 05b00h          ; 4 x 64 bytes: pal0 1-8, pal11 1-5, pal14, spr4 11-12
 BMS:    equ 05c00h          ; 15 bitmaps of 512 bytes: matches 1-14, 2 players
 ; the championship: the main CPU counts matches in KCNT (instead of c0c0);
@@ -235,7 +236,7 @@ wx_r:   ld d,0
         rrca
         rrca
         rrca
-        and 3
+        and 7
         ld (CURG),a
         ld a,b
         and 7
@@ -358,19 +359,29 @@ phys:   call pspeed
         dec (hl)
 ; grass length: the rolling ball keeps more (short) or less speed (long)
 ph_g:   ld a,(CURG)
-        ld e,a
+        cp 4
+        jr nz,ph_g0
+        ld hl,DRYT              ; dry grass: short grass push plus the same
+        inc (hl)                ; again every other frame (v*1.5/256)
+        bit 0,(hl)
+        ld a,(GMASK)
+        call nz,boost
+        xor a
+ph_g0:  ld e,a
         ld d,0
         ld hl,GMASK
         add hl,de
         or a
         ld a,(hl)
         jr nz,ph_gb
-        ld hl,BOOSTF
+        call boost
+        jr ph_1
+boost:  ld hl,BOOSTF
         inc (hl)
         call bfric
         xor a
         ld (BOOSTF),a
-        jr ph_1
+        ret
 ph_gb:  call bfric
 ph_1:   ld a,(CURW)
         or a
@@ -421,9 +432,12 @@ ph_pl:  or a
         xor a
 ph_s:   ld (DSLOP),a
         ret
-ph_dry: xor a
+ph_dry: ld a,(0cdc2h)            ; off the spots: the slip count is kept
+        rla                     ; while somebody still has the ball
+        jr nc,ph_dk
+        xor a
         ld (SLIPC),a
-        ld a,0c9h
+ph_dk:  ld a,0c9h
         ld (DSLOP),a
         ret
 
@@ -481,7 +495,7 @@ ps_n:   inc iy
         inc iy
         inc iy
         ret
-; de = de * 1.094 (short), 0.906 (long) or 0.781 (very long)
+; de = de * 1.094 (short), 1.141 (dry), 0.906 (long) or 0.781 (very long)
 pscale: ld h,d
         ld l,e
         sra h
@@ -503,7 +517,16 @@ pscale: ld h,d
         add hl,bc
         add hl,bc               ; 3.5 q
 psc_1:  ld a,(CURG)
-        or a
+        cp 4
+        jr nz,psc_2
+        sra b
+        rr c
+        add hl,bc
+        sra b
+        rr c
+        add hl,bc               ; dry: 2.25 q
+        jr psc_add
+psc_2:  or a
         jr z,psc_add
         ex de,hl
         or a

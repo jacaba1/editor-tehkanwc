@@ -66,7 +66,7 @@ function matchesOf(cfg) { const m = cfg.matches || {}, n = Math.max(1, Math.min(
 const BALL_PAL = 0x0eb3;           // sprite palette 6 (free), the ball is moved there
 const GRASS_PAL = 0x0ef3;          // bg palettes (pal 0 = grass, 11 = pitch border)
 const WEATHERS = ['Normal', 'Lluvia (barro)', 'Nieve leve', 'Campo nevado', 'Barro con charcos'];
-const GRASSES = ['Césped corto (+10 %)', 'Césped normal', 'Césped alto (−10 %)', 'Césped muy alto (−20 %)'];
+const GRASSES = ['Césped corto (+10 %)', 'Césped normal', 'Césped alto (−10 %)', 'Césped muy alto (−20 %)', 'Césped seco (+15 %)'];
 const SX = [4,0,12,8,20,16,28,24].concat([4,0,12,8,20,16,28,24].map(x => 256 + x));
 const SY = [0,1,2,3,4,5,6,7].map(i => i * 32).concat([0,1,2,3,4,5,6,7].map(i => 512 + i * 32));
 const XO = [4,0,12,8,20,16,28,24];
@@ -308,13 +308,14 @@ function check(files) {
 
 // ---- ball and pitch weather ---------------------------------------------
 const rgb3 = s => [...s].map(ch => parseInt(ch, 16));
-const W_MUD = ['310', '431', '542', '653', '764'].map(rgb3);
+const W_MUD = ['632', '743', '854', '965', 'a76'].map(rgb3);
 const W_SPOT = ['abb', 'cdd', 'dee', 'eff', 'fff'].map(rgb3);
 const W_HEAVY = ['bbc', 'dde', 'eef', 'eef', 'fff'].map(rgb3);
 const W_LINES = ['8ad', '47e', '8ad'].map(rgb3);           // pal0 6-8 under heavy snow
 const W_RADAR = ['667', '99a'].map(rgb3);                  // shadow / radar under heavy snow
 const W_WATER = ['69b', '7ac', '8bd', '9ce', 'ade'].map(rgb3); // light blue puddles (pal 13)
-const G_SHADE = [c => c.map(v => Math.min(15, Math.round(v * 1.08 + 1.6))), null, c => c.map(v => Math.round(v * 0.8)), c => c.map(v => Math.round(v * 0.62))];
+const G_SHADE = [c => c.map(v => Math.min(15, Math.round(v * 1.08 + 1.6))), null, c => c.map(v => Math.round(v * 0.8)), c => c.map(v => Math.round(v * 0.62)),
+  c => [Math.min(15, Math.round(c[0] * 0.6 + c[1] * 0.45)), Math.min(15, Math.round(c[1] * 0.95 + 0.5)), Math.min(15, c[2] + 1)]];   // dry: yellow green
 function ballPal(ball) {
   const C = (ball && ball.main) || [15, 15, 15], P = (ball && ball.spots) || [0, 0, 0];
   const f = v => Math.max(0, Math.min(15, Math.round(v)));
@@ -360,8 +361,8 @@ function weatherBitmap(sub, kind, pattern, amount, seed) {
   bm.parts = parts;
   return bm;
 }
-const SLIP_LEVELS = { 0: 0, 1: 75, 2: 45, 3: 25 };                     // off, few, normal, many -> frames on a spot before falling
-const GRASS_MASK = [1, 0, 1, 3];                                         // short: push v/256 a frame; long brake v/256, very long v/256+v/128 (about +10 %, -10 %, -20 % distance)
+const SLIP_LEVELS = { 0: 0, 1: 40, 2: 24, 3: 12 };                     // off, few, normal, many -> frames on a spot before falling
+const GRASS_MASK = [1, 0, 1, 3, 2];                                         // short: push v/256 a frame; long brake v/256, very long v/256+v/128 (about +10 %, -10 %, -20 % distance); dry v/128 push
 const PL_LEVELS = { 0: 0, 10: 77, 20: 146, 30: 220, 35: 255 };          // % slower dribbling -> chance of a halved push
 const BALL_LEVELS = { 0: 0, 10: 1, 25: 3, 50: 6, 75: 12, 90: 19 };     // % speed lost in half a second -> brake mask
 const FX_DEFAULT = { mud: { pl: 20, ball: 75, lose: true }, snow: { pl: 35, ball: 10 }, water: { pl: 20, ball: 75, lose: true }, slip: 0 };
@@ -385,7 +386,7 @@ function extraRecords(main) {
   const rec4 = weatherRecords(main).slice(64, 128), p13 = [];
   for (let i = 0; i < 16; i++) p13.push(...(i >= 1 && i <= 5 ? word(...W_WATER[i - 1]) : pal(0, i)));
   const gs = [];
-  for (const g of [0, 2, 3]) for (const p of [0, 11]) for (let i = 1; i <= 5; i++) gs.push(...word(...G_SHADE[g](rgbOf(pal(p, i)))));
+  for (const g of [0, 2, 3, 4]) for (const p of [0, 11]) for (let i = 1; i <= 5; i++) gs.push(...word(...G_SHADE[g](rgbOf(pal(p, i)))));
   return { rec4, p13, gs };
 }
 // water or mud for each block of 4 x 4 tiles: the colour of the nearest puddle (about 40 % are water)
@@ -401,7 +402,7 @@ function blueTable(parts, seed) {
 function setWeather(main, sub, cfg) {
   put(main, BALL_PAL + 2, ballPal(cfg.ball).flatMap(c => word(...c)));
   const wc = WCODE.slice(), wcfg = slots(cfg.weather, 0).map(v => { v = v | 0; return v >= 0 && v <= 4 ? v : 0; }), pat = slots(cfg.wpat, 'rep'), amt = slots(cfg.wamt, 3);
-  const grass = slots(cfg.grass, 1).map(g => { g = g | 0; return g >= 0 && g <= 3 ? g : 1; });
+  const grass = slots(cfg.grass, 1).map(g => { g = g | 0; return g >= 0 && g <= 4 ? g : 1; });
   const free = (at, n) => { for (let i = 0; i < n; i++) if (sub[at + i] !== 0xff) throw new Error('twc-4 inesperada'); };
   free(WCODE_AT, wc.length); free(W_STUB, 3); free(PREC4, 0xa0); free(BLUET, SLOTS * 32);
   sub.set(wc, WCODE_AT); sub.set([0xc3, WCODE_AT & 255, WCODE_AT >> 8], W_STUB);
@@ -434,7 +435,7 @@ function setWeather(main, sub, cfg) {
 function renderPitch(rom, round, step) {
   const main = rom['twc-1.bin'], sub = rom['twc-4.bin'];
   const til = new Uint8Array(0x10000); til.set(rom['twc-11.bin'], 0); til.set(rom['twc-9.bin'], 0x8000);
-  const wb = sub[WCFG_AT + (round | 0)], w = wb & 7, g = (wb >> 4) & 3, map = pitchMap(sub);
+  const wb = sub[WCFG_AT + (round | 0)], w = wb & 7, g = (wb >> 4) & 7, map = pitchMap(sub);
   const rec = w === 4 ? sub.slice(PREC4, PREC4 + 64) : sub.slice(PRECS + w * 64, PRECS + w * 64 + 64);
   const pals = []; for (let p = 0; p < 16; p++) pals.push(palRGB(main, GRASS_PAL + p * 32));
   const ent = (b, o) => [b[o + 1] & 15, b[o + 1] >> 4, b[o] & 15].map(v => v * 17);

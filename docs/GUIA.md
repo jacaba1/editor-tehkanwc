@@ -89,7 +89,7 @@ Cada partido puede tener su propio campo:
 | Estado | Qué pasa |
 |---|---|
 | **Normal** | Césped normal. |
-| **Lluvia (barro)** | Manchas de barro marrón. Eliges **dónde** salen (repartidas, en las áreas, en el centro, por las bandas, o áreas y centro) y **cuántas** (de muy pocas a muchísimas). |
+| **Lluvia (barro)** | Manchas de barro marrón claro. Eliges **dónde** salen (repartidas, en las áreas, en el centro, por las bandas, o áreas y centro) y **cuántas** (de muy pocas a muchísimas). |
 | **Barro con charcos** | Manchas de barro marrón y charcos de agua azul claro, con las mismas opciones que la lluvia y sus propios ajustes («Charcos»). |
 | **Nieve leve** | Manchas de nieve, con las mismas opciones que la lluvia. |
 | **Campo nevado** | Todo el campo cubierto de nieve. |
@@ -100,6 +100,7 @@ Al lado del estado eliges el **césped** de ese partido:
 |---|---|
 | **Corto** | Verde más claro. Los jugadores corren un 10 % más rápido y el balón rueda alrededor de un 10 % más lejos. |
 | **Normal** | Como en el original. |
+| **Seco** | Verde amarillento. Los jugadores corren un 15 % más rápido y el balón rueda bastante más lejos que en el corto. |
 | **Alto** | Verde más oscuro. Los jugadores van un 10 % más lentos y el balón rueda un 10 % menos. |
 | **Muy alto** | Verde aún más oscuro. Los jugadores van un 20 % más lentos y el balón rueda un 20 % menos. |
 
@@ -115,7 +116,7 @@ La vista de la derecha muestra el campo del partido que estás cambiando.
 - **Conducir**: cuánto más lento va el jugador que lleva el balón al pisar barro, charcos o nieve. El máximo es un 35 %.
 - **Balón**: cuánta velocidad pierde el balón al rodar por encima en medio segundo.
 - **Se pierde el balón** (barro y charcos): si entras conduciendo en una mancha, se te escapa el balón.
-- **Resbalones**: si el jugador que lleva el balón se queda demasiado tiempo pisando barro, charcos o nieve leve, se resbala: cae al suelo deslizándose, como en una entrada, y pierde el balón. Con «Pocos» tiene que pisar más tiempo; con «Muchos», menos. En el campo nevado no hay resbalones.
+- **Resbalones**: si el jugador que lleva el balón se queda demasiado tiempo pisando barro, charcos o nieve leve, se resbala: cae al suelo deslizándose, como en una entrada, y pierde el balón. El tiempo se va sumando mientras siga con el balón, aunque salga de la mancha y vuelva a entrar. Con «Pocos» tiene que pisar más tiempo; con «Muchos», muy poco. En el campo nevado no hay resbalones.
 - En el campo nevado, los efectos de la nieve se aplican en todo el campo.
 
 ---

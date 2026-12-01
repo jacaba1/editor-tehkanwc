@@ -15,14 +15,14 @@ const OPP_CHARS = [[0xa8,0xa9,0xaa,0xab],[0xb0,0xb1,0xb2,0xb3],[0xb4,0xb5,0xb6,0
 const P1_CHARS = [0xa4,0xa5,0xa6,0xa7], P2_CHARS = [0xa0,0xa1,0xa2,0xa3];
 const PHOTO_TILES = '%PHOTO_TILES%'.split(' ').map(x => parseInt(x, 16));
 const CODE = hex('%CODE%');
-const OTAB_OFF = 431, SPRATE_OFF = 396, CODE_AT = 0x5100;
+const OTAB_OFF = 430, SPRATE_OFF = 395, CODE_AT = 0x5100;
 // pitch weather / ball colour (sub CPU code at 5400, see weather.asm)
 const WCODE = hex('%WCODE%');
-const WCODE_AT = 0x5400, PARAMS = 0x5700, PRECS = 0x5b00, BMS = 0x5c00, DSLOW = 0xcfa8;
+const WCODE_AT = 0x5400, PARAMS = 0x5700, PRECS = 0x5b00, BMS = 0x5c00, DSLOW = 0xcfa7;
 const NM_AT = 0x5780, SEQ_AT = 0x5781, WCFG_AT = 0x5790, MAXM = 14, SLOTS = MAXM + 1;   // slot 14 = 2 players
 const TEAM_RAM = 0xcfec, CAPB_RAM = 0xcfed, KCNT_RAM = 0xcdff;
 // co-op: 2 players on the same team against the CPU (sub code at 57a0, see coop.asm)
-const CCODE = hex('%CCODE%'), CCODE_AT = 0x57a0, CCHK = 0x59c3, SPOWN_OFF = 326, SPINF_RAM = 0xcffc;
+const CCODE = hex('%CCODE%'), CCODE_AT = 0x57a0, CCHK = 0x59c3, SPOWN_OFF = 325, SPINF_RAM = 0xcffc;
 // title logo "El Templo del Arcade" (converted by logo/build_logo.py): bg tiles, bg palette 13,
 // trophy-screen small logo map (main 285a) and the title row records (sub 7a00, list pointer at sub 4958)
 const LOGO = JSON.parse('%LOGO%');
@@ -428,6 +428,18 @@ function renderBall(rom, codes) {
   return { w, h: 16, px };
 }
 
+// ---- lob (pase bombeado): vertical speed V = A - r*S, r = frames left (14 = shortest hold, 1 = longest).
+// The game's own value is 108; the ball's time in the air, and so the distance, grows with V.
+const LOBV = 0xc5f0;   // main RAM never used by the game (only cleared at boot)
+const LOB_BASE = 108, LOB_STEPS = [-40, -30, -20, -10, 0, 10, 20, 30, 40];
+function lobParams(lob) {
+  if (lob === 'var') {                       // -40% (short hold) .. +40% (long hold)
+    const lo = LOB_BASE * 0.6, hi = LOB_BASE * 1.4, s = Math.round((hi - lo) / 13);
+    return [Math.round(hi) + s, s];
+  }
+  const p = LOB_STEPS.includes(+lob) ? +lob : 0;
+  return [Math.round(LOB_BASE * (1 + p / 100)), 0];
+}
 function build(files, cfg) {
   const cat = (...ns) => { const t = ns.reduce((a, n) => a + files[n].length, 0), o = new Uint8Array(t); let p = 0; for (const n of ns) { o.set(files[n], p); p += files[n].length; } return o; };
   const main = cat('twc-1.bin', 'twc-2.bin', 'twc-3.bin'), sub = cat('twc-4.bin'), gfx = cat('twc-12.bin');
@@ -473,7 +485,13 @@ function build(files, cfg) {
   patch(main, 0x1936, [0x21, 0xdb, 0x19], [0xc3, 0x43, 0xce]);
   patch(main, 0x1c54, [0x21, 0x75, 0x1c, 0xcd, 0x86, 0x09], [0xcd, 0x46, 0xce, 0, 0, 0]);
   if (cfg.passes !== false) {
-    patch(main, 0x6543, Array.from(hex('fd5e00fd5601dd731edd721ffd7e02dd771d')), [0xcd, 0x40, 0xce].concat(new Array(15).fill(0)));
+    // 6543: call sample, then 13 bytes of lob code (kwait jumps to 6548 when the button is released):
+    //   ld b,(ix+1b) [frames left, 14..1]; ld a,A; l: sub S; djnz l; ld (LOBV),a; ret
+    // 66ec: lob vertical speed = LOBV instead of 1.5*mag+12 (108 for the normalised human kick)
+    const [la, ls] = lobParams(cfg.lob);
+    patch(main, 0x6543, Array.from(hex('fd5e00fd5601dd731edd721ffd7e02dd771d')),
+      [0xcd, 0x40, 0xce, 0x18, 0x0d, 0xdd, 0x46, 0x1b, 0x3e, la, 0xd6, ls, 0x10, 0xfc, 0x32, LOBV & 255, LOBV >> 8, 0xc9]);
+    patch(main, 0x66ec, [0x79, 0xcb, 0x3f, 0x81, 0xc6, 0x0c], [0x3a, LOBV & 255, LOBV >> 8, 0, 0, 0]);
     patch(main, 0x6558, Array.from(hex('dd361a02dd361b04')), Array.from(hex('dd361a02dd361b0e')));
     patch(main, 0x6561, Array.from(hex('dd351bc0')), Array.from(hex('cd49ce00')));
   }

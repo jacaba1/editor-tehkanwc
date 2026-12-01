@@ -71,6 +71,7 @@ Paletas en formato xBGR444 big-endian. La RAM compartida está en C800-CFFF. La 
 | Pantalla de victoria | Paletas de caracteres 9-13 (solo se usan ahí). El pantalón compartía el blanco con el muro, así que se redibujan 49 caracteres para separarlo. Las camisetas de rayas se redibujan en 106 caracteres. |
 | Nombres | Textos de la ROM y glifos girados del marcador en `twc-12`. |
 | Pase corto | Cambia la decisión de pase, globo o tiro según el tiempo pulsado. |
+| Pase bombeado | La velocidad vertical del globo humano (main 66EC, 108 en el original) se lee de un byte de RAM libre (C5F0). Lo escribe un código de 13 bytes en main 6548, que aprovecha el hueco que deja el pase corto: `V = A − r·S`, donde r son los frames que faltaban para el tiro fuerte al soltar el botón. Con S = 0 la fuerza es fija. |
 | Efecto | Rutina en RAM compartida que curva la velocidad del balón tras el tiro. |
 | Entradas | Pone al jugador humano en el estado de entrada que usa la CPU. |
 | Campo y balón | Código en la CPU secundaria que pinta charcos y nieve por partido, frena al balón y al jugador y cambia la paleta del balón. |

@@ -151,6 +151,10 @@ ol{padding-left:20px;margin:6px 0}
 <section class="card">
   <h2>5 · Opciones</h2>
   <label class="chk"><input type="checkbox" id="passes" checked><span><b>Pase corto</b><br><span class="note">Toque rápido = pase raso, mantener = pase bombeado, mantener más = tiro fuerte. Sin marcar, el control es el original.</span></span></label>
+  <div class="chk" style="margin-top:10px"><span style="width:18px"></span><span><label for="lob"><b>Pase bombeado</b></label>
+    <select id="lob" style="font:inherit;margin-left:8px;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
+      <option value="-40">−40 % (más corto)</option><option value="-30">−30 %</option><option value="-20">−20 %</option><option value="-10">−10 %</option><option value="0">Normal</option><option value="10">+10 %</option><option value="20">+20 %</option><option value="30">+30 %</option><option value="40">+40 % (más largo)</option><option value="var">Según lo que mantengas el botón</option></select><br>
+    <span class="note" id="lobnote">Cuánto llega el balón al hacer un pase bombeado. «Según lo que mantengas»: si sueltas en cuanto sale el pase bombeado va un 40 % más corto, y cuanto más aguantes (sin llegar al tiro fuerte) más lejos, hasta un 40 % más largo. Necesita el pase corto.</span></span></div>
   <label class="chk" style="margin-top:14px"><input type="checkbox" id="tackle" checked><span><b>Entradas</b><br><span class="note">Cuando el rival tiene el balón, pulsa el botón y tu jugador se tira al suelo a por él.</span></span></label>
   <div class="chk" style="margin-top:14px"><span style="width:18px"></span><span><label for="spin"><b>Tiros con efecto</b></label>
     <select id="spin" style="font:inherit;margin-left:8px;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
@@ -200,7 +204,7 @@ const toHex=c=>'#'+c.map(v=>(v*17).toString(16).padStart(2,'0')).join('');
 const fromHex=h=>[1,3,5].map(i=>Math.round(parseInt(h.substr(i,2),16)/17));
 const clone=o=>JSON.parse(JSON.stringify(o));
 function blank(){const t=()=>({name:'',label:0,shirt:null,shorts:null,socks:null,skin:null,hair:null});
-  const c={p1:t(),p2:t(),opp:[0,1,2,3,4,5,6].map(t),passes:true,spin:128,tackle:true,coop:false,logo:true,ball:null,weather:null,wpat:null,wamt:null,fx:null,matches:null};
+  const c={p1:t(),p2:t(),opp:[0,1,2,3,4,5,6].map(t),passes:true,lob:0,spin:128,tackle:true,coop:false,logo:true,ball:null,weather:null,wpat:null,wamt:null,fx:null,matches:null};
   c.p1.name='RED';c.p1.label=2;c.p2.name='BLU';c.p2.label=1;
   ['SCO','ENG','BRA','FRA','NED','ARG','FRG'].forEach((n,i)=>{c.opp[i].name=n;c.opp[i].label=PRESETS.selecciones.opp[i].label});
   return c;}
@@ -246,7 +250,8 @@ $('pattern').onchange=e=>{const t=team(cur),s=effShirt(cur),v=e.target.value;t.s
 $('name').oninput=e=>{team(cur).name=C.cleanName(e.target.value).trim();changed(true)};
 $('name').onblur=()=>{$('name').value=team(cur).name};
 $('resetTeam').onclick=()=>{const t=team(cur);t.shirt=t.shorts=t.socks=t.skin=t.hair=null;t.gk=null;changed()};
-$('passes').onchange=e=>{cfg.passes=e.target.checked;changed(true)};
+$('passes').onchange=e=>{cfg.passes=e.target.checked;$('lob').disabled=!cfg.passes;changed(true)};
+$('lob').onchange=e=>{const v=e.target.value;cfg.lob=v==='var'?'var':+v;changed(true)};
 $('spin').onchange=e=>{cfg.spin=+e.target.value;changed(true)};
 $('tackle').onchange=e=>{cfg.tackle=e.target.checked;changed(true)};
 $('logo').onchange=e=>{cfg.logo=e.target.checked;changed(true)};
@@ -294,7 +299,7 @@ function fxCur(){const f=cfg.fx||{};return {mud:Object.assign({},C.FX_DEFAULT.mu
 $('folder').oninput=()=>{document.querySelectorAll('.fn').forEach(s=>s.textContent=folderName())};
 function folderName(){return ($('folder').value||'mio').toLowerCase().replace(/[^a-z0-9_-]/g,'')||'mio';}
 document.querySelectorAll('#presets button').forEach(b=>b.onclick=()=>{
-  const p=b.dataset.p, keep={matches:cfg.matches,passes:cfg.passes,spin:cfg.spin,tackle:cfg.tackle,coop:cfg.coop,logo:cfg.logo,ball:cfg.ball,weather:cfg.weather,wpat:cfg.wpat,wamt:cfg.wamt,fx:cfg.fx};
+  const p=b.dataset.p, keep={matches:cfg.matches,passes:cfg.passes,lob:cfg.lob,spin:cfg.spin,tackle:cfg.tackle,coop:cfg.coop,logo:cfg.logo,ball:cfg.ball,weather:cfg.weather,wpat:cfg.wpat,wamt:cfg.wamt,fx:cfg.fx};
   cfg=p==='original'?blank():clone(PRESETS[p]); Object.assign(cfg,keep); changed();});
 function buildSwatches(){const sw=$('labelsw');sw.innerHTML='';labelRGB.forEach((c,i)=>{const b=document.createElement('button');b.style.background=toHex(c);b.title=LABELS[i];b.setAttribute('aria-label',LABELS[i]);b.onclick=()=>{team(cur).label=i;changed()};sw.append(b)})}
 
@@ -332,6 +337,7 @@ function renderAll(){
   const g=t.gk||{};['shirt','shorts','socks'].forEach(f=>{const def=f==='shirt'?o.gk.shirt:(t[f]||o[f]);$('c_gk_'+f).value=toHex(g[f]||def);$('o_gk_'+f).textContent=g[f]?'':(f==='shirt'?'(original)':'(como el equipo)');$('r_gk_'+f).classList.toggle('hidden',!g[f]);});
   FIELDS.forEach(f=>{$('c_'+f).value=toHex(t[f]||o[f]);$('o_'+f).textContent=t[f]?'':'(original)';$('r_'+f).classList.toggle('hidden',!t[f]);});
   $('passes').checked=cfg.passes!==false;
+  if(cfg.lob===undefined)cfg.lob=0; $('lob').value=String(cfg.lob); $('lob').disabled=cfg.passes===false;
   if(cfg.spin===undefined)cfg.spin=128; $('spin').value=String(cfg.spin);
   if(cfg.tackle===undefined)cfg.tackle=true; $('tackle').checked=cfg.tackle;
   $('coop').value=cfg.coop?'1':'0';

@@ -78,18 +78,16 @@ sc_done:
 kwait:  call 0afc3h
         jr nc,kw_t
         bit 5,(iy+3)
-        ret z
+        jp z,06548h             ; released: main ROM 6548 sets the lob height (LOBV)
 kw_t:   dec (ix+01bh)
         ret z
-        inc sp
-        inc sp
+        pop hl                  ; drop the return to 6565 (5d84 ignores hl)
         ret
 
 ; ---- opponent data: otab = 7 x [label colour, 3 letters], fch = first glyph
 ;      of each opponent's scoreboard block. getopp: hl = entry, c = glyph,
 ;      de = buf
-getopp: ld a,(0cfech)            ; opponent of this match (set by the sub CPU)
-        and 7
+getopp: ld a,(0cfech)            ; opponent of this match (set by the sub CPU, 0-6)
         ld e,a
         ld d,0
         ld hl,fch

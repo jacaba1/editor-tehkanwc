@@ -167,7 +167,7 @@ ol{padding-left:20px;margin:6px 0}
   <label class="chk"><input type="checkbox" id="passes" checked><span><b>Pase corto</b><br><span class="note">Toque rápido = pase raso, mantener = pase bombeado, mantener más = tiro fuerte. Sin marcar, el control es el original.</span></span></label>
   <div class="chk" style="margin-top:10px"><span style="width:18px"></span><span><label for="lob"><b>Pase bombeado</b></label>
     <select id="lob" style="font:inherit;margin-left:8px;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
-      <option value="-40">−40 % (más corto)</option><option value="-30">−30 %</option><option value="-20">−20 %</option><option value="-10">−10 %</option><option value="0">Normal</option><option value="10">+10 %</option><option value="20">+20 %</option><option value="30">+30 %</option><option value="40">+40 % (más largo)</option><option value="var">Según lo que mantengas el botón</option></select><br>
+      <option value="-50">−50 % (el más corto)</option><option value="-40">−40 %</option><option value="-30">−30 %</option><option value="-20">−20 %</option><option value="-10">−10 %</option><option value="0">Normal</option><option value="10">+10 %</option><option value="20">+20 %</option><option value="30">+30 %</option><option value="40">+40 %</option><option value="50">+50 % (el más largo)</option><option value="var">Según lo que mantengas el botón</option></select><br>
     <span class="note" id="lobnote">Cuánto llega el balón al hacer un pase bombeado. «Según lo que mantengas»: si sueltas en cuanto sale el pase bombeado va un 40 % más corto, y cuanto más aguantes (sin llegar al tiro fuerte) más lejos, hasta un 40 % más largo. Necesita el pase corto.</span></span></div>
   <label class="chk" style="margin-top:14px"><input type="checkbox" id="tackle" checked><span><b>Entradas</b><br><span class="note">Cuando el rival tiene el balón, pulsa el botón y tu jugador se tira al suelo a por él.</span></span></label>
   <div class="chk" style="margin-top:14px"><span style="width:18px"></span><span><label for="spin"><b>Tiros con efecto</b></label>
@@ -634,7 +634,7 @@ function renderBall(rom, codes) {
 // ---- lob (pase bombeado): vertical speed V = A - r*S, r = frames left (14 = shortest hold, 1 = longest).
 // The game's own value is 108; the ball's time in the air, and so the distance, grows with V.
 const LOBV = 0xc5f0;   // main RAM never used by the game (only cleared at boot)
-const LOB_BASE = 108, LOB_STEPS = [-40, -30, -20, -10, 0, 10, 20, 30, 40];
+const LOB_BASE = 108, LOB_STEPS = [-50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50];
 function lobParams(lob) {
   if (lob === 'var') {                       // -40% (short hold) .. +40% (long hold)
     const lo = LOB_BASE * 0.6, hi = LOB_BASE * 1.4, s = Math.round((hi - lo) / 13);

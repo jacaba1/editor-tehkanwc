@@ -31,7 +31,7 @@ La guía completa, con capturas de cada apartado, está en **[docs/GUIA.md](docs
 | 🌧️ | **Campo** | En cada partido el campo puede estar normal, con lluvia (charcos de barro), con nieve leve o con nieve fuerte. Tú decides dónde salen las manchas, cuántas hay y cuánto frenan. |
 | ⚽ | **Balón** | Color del balón y de sus manchas. |
 | 🎮 | **Pase corto** | Toque rápido para pase raso, mantener para pase bombeado y mantener más para tiro fuerte. |
-| 🎯 | **Pase bombeado** | Más corto o más largo (de −40 % a +40 %), o que llegue más lejos cuanto más mantengas el botón. |
+| 🎯 | **Pase bombeado** | Más corto o más largo (de −50 % a +50 %, en pasos de 10), o que llegue más lejos cuanto más mantengas el botón. |
 | 🌀 | **Tiros con efecto** | Tras chutar, mueve el control hacia un lado y el balón se curva. |
 | 🦵 | **Entradas** | Cuando el rival tiene el balón, pulsa el botón y tu jugador se tira al suelo a por él. |
 | 🤝 | **Juntos contra la máquina** | Dos personas en el mismo equipo contra la CPU, cada una con su futbolista. |

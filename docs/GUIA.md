@@ -117,7 +117,7 @@ Solo funciona con el pase corto activado.
 
 | Opción | Qué pasa |
 |---|---|
-| **−40 % … +40 %** | Todos los pases bombeados van más cortos o más largos que en el original. «Normal» es como el original. |
+| **−50 % … +50 %** | Todos los pases bombeados van más cortos o más largos que en el original. «Normal» es como el original. |
 | **Según lo que mantengas el botón** | Si sueltas el botón justo cuando sale el pase bombeado, el balón llega un 40 % más corto. Cuanto más lo aguantes, más lejos llega, hasta un 40 % más largo. Si lo mantienes más todavía, ya es tiro fuerte. |
 
 El balón sube más alto y está más tiempo en el aire, por eso llega más lejos. La velocidad hacia delante no cambia.

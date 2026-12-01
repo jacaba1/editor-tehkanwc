@@ -431,7 +431,7 @@ function renderBall(rom, codes) {
 // ---- lob (pase bombeado): vertical speed V = A - r*S, r = frames left (14 = shortest hold, 1 = longest).
 // The game's own value is 108; the ball's time in the air, and so the distance, grows with V.
 const LOBV = 0xc5f0;   // main RAM never used by the game (only cleared at boot)
-const LOB_BASE = 108, LOB_STEPS = [-40, -30, -20, -10, 0, 10, 20, 30, 40];
+const LOB_BASE = 108, LOB_STEPS = [-50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50];
 function lobParams(lob) {
   if (lob === 'var') {                       // -40% (short hold) .. +40% (long hold)
     const lo = LOB_BASE * 0.6, hi = LOB_BASE * 1.4, s = Math.round((hi - lo) / 13);

@@ -12,7 +12,7 @@ Todo funciona en tu navegador: la ROM no se sube a ningún sitio y tus ROMs orig
 
 1. Abre **`index.html`** en el navegador. Funciona sin conexión; con GitHub Pages también se puede usar desde una dirección web.
 2. Pulsa en el recuadro y elige tu `tehkanwc.zip` original. El editor comprueba que es la versión correcta.
-3. Elige una plantilla (Selecciones, Clubes o Liga española) y cambia lo que quieras.
+3. Elige una plantilla (Mundial, Champions League, La Liga…) y cambia lo que quieras. Para cambiar un equipo, elígelo de la lista por liga y equipo.
 4. En **6 · Descarga**, ponle un nombre a tu versión y pulsa **Descargar paquete para MAME**.
 5. Descomprime el paquete en la carpeta de MAME (donde está `mame.exe`) y haz doble clic en `jugar_<nombre>.bat`.
 
@@ -34,6 +34,8 @@ La guía completa, con capturas de cada apartado, está en **[docs/GUIA.md](docs
 | 🦵 | **Entradas** | Cuando el rival tiene el balón, pulsa el botón y tu jugador se tira al suelo a por él. |
 | 🤝 | **Juntos contra la máquina** | Dos personas en el mismo equipo contra la CPU, cada una con su futbolista. |
 | 🏛️ | **Logotipo** | Logotipo «El Templo del Arcade» en la pantalla de inicio. Es opcional. |
+| 📋 | **Plantillas** | 14 plantillas listas: Eurocopa, Mundial, Champions League, las ligas de España (también con el Barcelona o el Atlético como jugador 1), Inglaterra, Francia, Italia, Alemania, Portugal, Brasil y Argentina. |
+| 📚 | **Lista de equipos** | Unos 200 equipos con su equipación: eliges liga y equipo y se rellena solo. |
 | 💾 | **Guardar y cargar** | Tus equipos se guardan en un archivo `.json` para seguir otro día. |
 
 ## Así queda en el juego

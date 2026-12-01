@@ -21,14 +21,24 @@ Pulsa en el recuadro o arrastra tu `tehkanwc.zip` encima.
 
 ![Plantillas](img/editor_plantilla.png)
 
-| Plantilla | Qué trae |
-|---|---|
-| **Original** | Los equipos tal como vienen en el juego. |
-| **Selecciones** | Selecciones nacionales. |
-| **Clubes** | Clubes europeos. |
-| **Liga española** | Equipos de la liga española. |
+| Plantilla | Jugador 1 | Jugador 2 | Rivales (el último es la final) |
+|---|---|---|---|
+| **Original** | RED | BLU | SCO, ENG, BRA, FRA, NED, ARG, FRG |
+| **Eurocopa** | España | Italia | Croacia, Bélgica, Países Bajos, Portugal, Italia, Francia, Alemania |
+| **Mundial** | España | Brasil | Marruecos, Portugal, Uruguay, Inglaterra, Brasil, Alemania, Argentina |
+| **Champions League** | Real Madrid | PSG | Sporting CP, Dortmund, Inter, Manchester City, Juventus, Bayern, PSG |
+| **La Liga (ESP)** | Real Madrid | Barcelona | Getafe, Celta, Villarreal, Real Sociedad, Betis, Atlético, Barcelona |
+| **La Liga (ESP) - Barcelona** | Barcelona | Real Madrid | Getafe, Celta, Villarreal, Real Sociedad, Betis, Atlético, Real Madrid |
+| **La Liga (ESP) - Atlético de Madrid** | Atlético | Barcelona | Getafe, Celta, Villarreal, Real Sociedad, Betis, Real Madrid, Barcelona |
+| **Premier League (ENG)** | Liverpool | Manchester City | Newcastle, Tottenham, Manchester United, Aston Villa, Chelsea, Arsenal, Manchester City |
+| **Ligue 1 (FRA)** | PSG | Marsella | Le Havre, Lyon, Rennes, Nantes, Lille, Marsella, Mónaco |
+| **Serie A (ITA)** | Juventus | Milan | Atalanta, Fiorentina, Atalanta, Milan, Roma, Napoli, Inter |
+| **Bundesliga (GER)** | Bayern | Dortmund | Stuttgart, Eintracht, Wolfsburgo, Werder Bremen, Leipzig, Leverkusen, Dortmund |
+| **Liga Portuguesa (POR)** | Oporto | Benfica | Rio Ave, Estrela da Amadora, Estoril, Vitória Guimarães, Braga, Sporting CP, Benfica |
+| **Liga Brasileña (BRA)** | Flamengo | Corinthians | Santos, Grêmio, Internacional, Atlético Mineiro, São Paulo, Fluminense, Palmeiras |
+| **Liga Argentina (ARG)** | Boca Juniors | River Plate | Racing, Estudiantes, San Lorenzo, Newell's, Rosario Central, Independiente, River Plate |
 
-La plantilla reemplaza **todos** los equipos. Después puedes cambiar cualquier cosa.
+La plantilla reemplaza **todos** los equipos. Después puedes cambiar cualquier cosa. Las plantillas salen de [tools/plantillas/plantillas_tehkan.xlsx](../tools/plantillas/plantillas_tehkan.xlsx).
 
 ---
 
@@ -40,6 +50,7 @@ Arriba hay una pestaña por equipo: **Jugador 1** (tu equipo en el campeonato), 
 
 | Campo | Qué hace |
 |---|---|
+| **Elegir de la lista** | Primero eliges la liga o grupo y después el equipo. Rellena de golpe el nombre, el color del nombre y la equipación (también la del portero). Hay unos 200 equipos: las ligas de las plantillas, otros clubes de la Champions, las 10 mejores selecciones de Europa y del resto del mundo, y los equipos originales del juego. |
 | **Nombre** | Tres letras (A-Z). Salen en el marcador, en la presentación y en el resultado final. |
 | **Color del nombre** | Color de las letras en el marcador. |
 | **Camiseta** | Color principal y dibujo: lisa, rayas verticales, rayas horizontales o banda diagonal. |

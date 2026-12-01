@@ -11,7 +11,7 @@ index.html            editor completo en un solo archivo (generado; es lo que us
 src/
   page.html           interfaz (HTML + CSS + JS de la página)
   core.js             motor: lee la ROM, aplica los cambios y genera el zip (sin dependencias)
-  presets.js          plantillas: Selecciones, Clubes, Liga española
+  presets.js          plantillas y lista de equipos (generado desde el Excel)
   build.py            une todo en index.html
   *.asm               código Z80 que se añade al juego
   mk_templates.py     ensambla los .asm y genera los .hex
@@ -22,6 +22,7 @@ src/
   photo_tiles.txt     tiles de la foto de presentación
 tools/
   wbuild.js           genera una ROM desde la línea de órdenes (Node)
+  plantillas/         Excel de plantillas y equipaciones, y gen_presets.py que crea src/presets.js
   logo/               conversión de una imagen al logotipo del juego
   victoria/           análisis de la pantalla de victoria
   pruebas/            scripts Lua de MAME usados para probar
@@ -41,6 +42,13 @@ cd src && python3 mk_templates.py         # regenera code_template3.hex, code_we
 ```
 
 `mk_templates.py` muestra las direcciones y desplazamientos de las etiquetas. Si cambian, hay que actualizar las constantes de `core.js` (`OTAB_OFF`, `SPRATE_OFF`, `SPOWN_OFF`, `CCHK`…).
+
+Las plantillas y la lista de equipos se editan en `tools/plantillas/plantillas_tehkan.xlsx` (hojas «Plantillas» y «Equipaciones»). Después de guardarlo en Excel, que calcula las fórmulas, ejecuta:
+
+```
+python3 tools/plantillas/gen_presets.py tools/plantillas/plantillas_tehkan.xlsx src/presets.js
+python3 src/build.py
+```
 
 Para generar una ROM sin navegador, pon los archivos originales sin comprimir en `rom/`, que está excluida del repositorio, y ejecuta:
 

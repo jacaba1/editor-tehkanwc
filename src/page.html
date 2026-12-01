@@ -7,7 +7,10 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:1000px;margin:0 auto;padding:20px 16px 48px}
-h1{font-size:24px;margin:0 0 4px}
+.hero{text-align:center;padding:8px 0 4px}
+.hero img{display:block;width:min(440px,100%);height:auto;margin:0 auto 6px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.1;margin:0 0 10px;letter-spacing:.5px;font-weight:800}
+.hero .sub{max-width:720px;margin:0 auto 24px}
 .sub{color:var(--mute);margin:0 0 20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
 .card h2{font-size:16px;margin:0 0 10px}
@@ -65,8 +68,11 @@ ol{padding-left:20px;margin:6px 0}
 </style>
 
 <main>
+<header class="hero">
+<img src="data:image/webp;base64,%HEADLOGO%" alt="Tehkan World Cup" width="640" height="300">
 <h1>Editor Tehkan World Cup</h1>
 <p class="sub">Cambia nombres, equipaciones (también la del portero), piel y pelo de los 9 equipos, y elige el color del balón y cómo está el campo en cada partido (barro, nieve), y decide si el juego lleva pase corto, tiros con efecto y entradas. Todo se hace en tu navegador: la ROM no sale de tu ordenador.</p>
+</header>
 
 <section class="card" id="step1">
   <h2>1 · Carga la ROM original</h2>
@@ -159,7 +165,6 @@ ol{padding-left:20px;margin:6px 0}
     <select id="spin" style="font:inherit;margin-left:8px;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
       <option value="0">Sin efecto</option><option value="80">Suave</option><option value="128">Normal</option><option value="192">Fuerte</option></select><br>
     <span class="note">Justo después de chutar por alto o tirar, mueve el control hacia un lado y el balón se curva hacia ese lado. Si no lo mueves, el tiro sale recto como siempre.</span></span></div>
-  <label class="chk" style="margin-top:14px"><input type="checkbox" id="logo" checked><span><b>Logotipo «El Templo del Arcade»</b><br><span class="note">Sustituye el logotipo de la pantalla de inicio y el pequeño de la pantalla de la copa. Sin marcar, queda el original.</span></span></label>
   <div class="chk" style="margin-top:14px"><span style="width:18px"></span><span><label for="coop"><b>Botón de 2 jugadores</b></label>
     <select id="coop" style="font:inherit;margin-left:8px;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
       <option value="0">Uno contra otro (original)</option><option value="1">Juntos contra la máquina</option></select><br>
@@ -203,7 +208,7 @@ const toHex=c=>'#'+c.map(v=>(v*17).toString(16).padStart(2,'0')).join('');
 const fromHex=h=>[1,3,5].map(i=>Math.round(parseInt(h.substr(i,2),16)/17));
 const clone=o=>JSON.parse(JSON.stringify(o));
 function blank(){const t=()=>({name:'',label:0,shirt:null,shorts:null,socks:null,skin:null,hair:null});
-  const c={p1:t(),p2:t(),opp:[0,1,2,3,4,5,6].map(t),passes:true,lob:0,spin:128,tackle:true,coop:false,logo:true,ball:null,weather:null,wpat:null,wamt:null,fx:null,matches:null};
+  const c={p1:t(),p2:t(),opp:[0,1,2,3,4,5,6].map(t),passes:true,lob:0,spin:128,tackle:true,coop:false,logo:false,ball:null,weather:null,wpat:null,wamt:null,fx:null,matches:null};
   c.p1.name='RED';c.p1.label=2;c.p2.name='BLU';c.p2.label=1;
   ['SCO','ENG','BRA','FRA','NED','ARG','FRG'].forEach((n,i)=>{c.opp[i].name=n;c.opp[i].label=[1,0,6,1,3,5,0][i]});
   return c;}
@@ -253,7 +258,6 @@ $('passes').onchange=e=>{cfg.passes=e.target.checked;$('lob').disabled=!cfg.pass
 $('lob').onchange=e=>{const v=e.target.value;cfg.lob=v==='var'?'var':+v;changed(true)};
 $('spin').onchange=e=>{cfg.spin=+e.target.value;changed(true)};
 $('tackle').onchange=e=>{cfg.tackle=e.target.checked;changed(true)};
-$('logo').onchange=e=>{cfg.logo=e.target.checked;changed(true)};
 $('coop').onchange=e=>{cfg.coop=e.target.value==='1';if(pitchRound===SL2P)pitchRound=0;buildRounds();changed()};
 const BALL0={main:[15,15,15],spots:[0,0,0]};
 $('c_ball').oninput=e=>{cfg.ball=Object.assign({},BALL0,cfg.ball,{main:fromHex(e.target.value)});changed(true)};
@@ -318,7 +322,7 @@ function buildSwatches(){const sw=$('labelsw');sw.innerHTML='';labelRGB.forEach(
 function changed(light){store.set('twc_cfg',JSON.stringify(cfg));clearTimeout(timer);timer=setTimeout(renderAll,light?150:40);}
 
 // ---------- render
-function fullCfg(){return cfg;}
+function fullCfg(){return Object.assign({},cfg,{logo:false});}
 function draw(cv,img,scale,transform){
   const W=transform?img.h:img.w,H=transform?img.w:img.h;cv.width=W;cv.height=H;
   const ctx=cv.getContext('2d'),id=ctx.createImageData(W,H);
@@ -353,7 +357,7 @@ function renderAll(){
   if(cfg.spin===undefined)cfg.spin=128; $('spin').value=String(cfg.spin);
   if(cfg.tackle===undefined)cfg.tackle=true; $('tackle').checked=cfg.tackle;
   $('coop').value=cfg.coop?'1':'0';
-  if(cfg.logo===undefined)cfg.logo=true; $('logo').checked=cfg.logo;
+  
   normalize();if(builtN!==cfg.matches.n||builtCoop!==!!cfg.coop)buildRounds();
   const bl=Object.assign({},BALL0,cfg.ball||{});$('c_ball').value=toHex(bl.main);$('c_spots').value=toHex(bl.spots);$('r_ball').classList.toggle('hidden',!cfg.ball);
   draw($('cv_ball'),C.renderBall(built,[0x12,0x22,0x34,0x46]),3);

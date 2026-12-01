@@ -129,9 +129,6 @@ Justo después de un tiro o de un pase bombeado, mueve el control hacia un lado 
 
 ![Trayectorias con efecto](img/efecto.png)
 
-### Logotipo «El Templo del Arcade»
-Sustituye el logotipo de la pantalla de inicio y el pequeño de la pantalla de la copa. Si lo desmarcas, queda el original.
-
 ### Botón de 2 jugadores
 ![Juntos contra la máquina](img/juntos.svg)
 

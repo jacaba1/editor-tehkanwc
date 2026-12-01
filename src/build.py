@@ -18,5 +18,6 @@ for key, fn in [('%PHOTO_TILES%', None), ('%CODE%', 'code_template3.hex'), ('%WC
 os.makedirs(os.path.join(R, 'build'), exist_ok=True)
 open(os.path.join(R, 'build', 'core.filled.js'), 'w', encoding='utf-8').write(core)
 page = rd('page.html').replace('/*CORE*/', core).replace('/*PRESETS*/', rd('presets.js'))
+page = page.replace('%HEADLOGO%', __import__('base64').b64encode(open(os.path.join(S, 'header_logo.webp'), 'rb').read()).decode())
 open(os.path.join(R, 'index.html'), 'w', encoding='utf-8').write(page)
 print('index.html', len(page), 'bytes')

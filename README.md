@@ -1,4 +1,6 @@
-# Editor Tehkan World Cup
+<p align="center"><img src="docs/img/logo.png" alt="Tehkan World Cup" width="420"></p>
+
+<h1 align="center">Editor Tehkan World Cup</h1>
 
 Editor web para personalizar el arcade **Tehkan World Cup** (1985) y jugarlo en MAME. Puedes cambiar los equipos y sus equipaciones, el estado del campo en cada partido, el balón, los controles y la pantalla de inicio. Al terminar te descargas un paquete listo para jugar.
 
@@ -33,16 +35,15 @@ La guía completa, con capturas de cada apartado, está en **[docs/GUIA.md](docs
 | 🌀 | **Tiros con efecto** | Tras chutar, mueve el control hacia un lado y el balón se curva. |
 | 🦵 | **Entradas** | Cuando el rival tiene el balón, pulsa el botón y tu jugador se tira al suelo a por él. |
 | 🤝 | **Juntos contra la máquina** | Dos personas en el mismo equipo contra la CPU, cada una con su futbolista. |
-| 🏛️ | **Logotipo** | Logotipo «El Templo del Arcade» en la pantalla de inicio. Es opcional. |
 | 📋 | **Plantillas** | 14 plantillas listas: Eurocopa, Mundial, Champions League, las ligas de España (también con el Barcelona o el Atlético como jugador 1), Inglaterra, Francia, Italia, Alemania, Portugal, Brasil y Argentina. |
 | 📚 | **Lista de equipos** | Unos 200 equipos con su equipación: eliges liga y equipo y se rellena solo. |
 | 💾 | **Guardar y cargar** | Tus equipos se guardan en un archivo `.json` para seguir otro día. |
 
 ## Así queda en el juego
 
-| Pantalla de inicio | Presentación de los equipos |
-|---|---|
-| ![Logotipo](docs/img/juego_logotipo.png) | ![Presentación](docs/img/juego_liga.png) |
+| Presentación de los equipos |
+|---|
+| ![Presentación](docs/img/juego_liga.png) |
 
 | Campo con barro, nieve leve y nieve fuerte | Pantalla de victoria con la equipación elegida |
 |---|---|
@@ -78,4 +79,6 @@ El código fuente, el código Z80 que se añade al juego y las herramientas de p
 
 ## Aviso legal
 
-Tehkan World Cup es © 1985 Tehkan Ltd. (actual Koei Tecmo). Este proyecto no está afiliado con ellos. No distribuye ninguna ROM ni datos del juego: el editor solo modifica la copia que tú cargas, dentro de tu navegador. El logotipo «El Templo del Arcade» pertenece a sus autores.
+Tehkan World Cup es © 1985 Tehkan Ltd. (actual Koei Tecmo). Este proyecto no está afiliado con ellos. No distribuye ninguna ROM ni datos del juego: el editor solo modifica la copia que tú cargas, dentro de tu navegador. El logotipo y el nombre Tehkan World Cup pertenecen a sus propietarios y se usan solo para identificar el juego.
+
+**Uso responsable.** Usa este editor solo con una copia de la ROM que tengas derecho a usar según las leyes de tu país. Este repositorio no incluye ni enlaza ROMs.

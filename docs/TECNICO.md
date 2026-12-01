@@ -16,7 +16,8 @@ src/
   *.asm               código Z80 que se añade al juego
   mk_templates.py     ensambla los .asm y genera los .hex
   code_*.hex          código Z80 ya ensamblado (lo usa build.py)
-  logo_patch.json     gráficos del logotipo ya convertidos
+  header_logo.webp    logotipo de la cabecera de la página
+  logo_patch.json     logotipo alternativo para la pantalla de inicio (desactivado en el editor)
   vic_chars.json      cambios en los gráficos de la pantalla de victoria (XOR, sin datos de la ROM)
   vic_shirt.json      posiciones de las camisetas en esa pantalla
   photo_tiles.txt     tiles de la foto de presentación
@@ -54,7 +55,7 @@ Para generar una ROM sin navegador, pon los archivos originales sin comprimir en
 
 ```
 python3 src/build.py
-node tools/wbuild.js liga salida/tehkanwc '{"logo":true}'
+node tools/wbuild.js liga salida/tehkanwc '{}'
 ```
 
 ## Cómo funciona
@@ -85,7 +86,7 @@ Paletas en formato xBGR444 big-endian. La RAM compartida está en C800-CFFF. La 
 | Campo y balón | Código en la CPU secundaria que pinta charcos y nieve por partido, frena al balón y al jugador y cambia la paleta del balón. |
 | Campeonato | Contador de partidos y tabla de rivales propia; la secundaria indica el rival a la principal. |
 | Juntos | Diez puntos de lectura del mando cambiados para que dos jugadores del mismo equipo sean humanos; la CPU secundaria elige el futbolista del segundo jugador y dibuja su cursor. |
-| Logotipo | Tiles de fondo libres (0x300-0x391), registros de filas nuevos y paleta 13 del fondo; logotipo pequeño en dos mapas. |
+| Logotipo (desactivado; `cfg.logo` se fuerza a `false` en la página) | Tiles de fondo libres (0x300-0x391), registros de filas nuevos y paleta 13 del fondo; logotipo pequeño en dos mapas. |
 
 ## Pruebas
 

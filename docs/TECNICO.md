@@ -17,6 +17,7 @@ src/
   mk_templates.py     ensambla los .asm y genera los .hex
   code_*.hex          código Z80 ya ensamblado (lo usa build.py)
   header_logo.webp    logotipo de la cabecera de la página
+  grass.png           césped del fondo de la página (16x32, sacado de una captura del juego)
   logo_patch.json     logotipo alternativo para la pantalla de inicio (desactivado en el editor)
   vic_chars.json      cambios en los gráficos de la pantalla de victoria (XOR, sin datos de la ROM)
   vic_shirt.json      posiciones de las camisetas en esa pantalla

@@ -98,12 +98,12 @@ Al lado del estado eliges el **césped** de ese partido:
 
 | Césped | Qué pasa |
 |---|---|
-| **Corto** | Verde más claro. El balón rueda más, alrededor de un 10 % más lejos. |
+| **Corto** | Verde más claro. Los jugadores corren un 10 % más rápido y el balón rueda alrededor de un 10 % más lejos. |
 | **Normal** | Como en el original. |
-| **Alto** | Verde más oscuro. El balón rueda alrededor de un 10 % menos. |
-| **Muy alto** | Verde aún más oscuro. El balón rueda alrededor de un 20 % menos. |
+| **Alto** | Verde más oscuro. Los jugadores van un 10 % más lentos y el balón rueda un 10 % menos. |
+| **Muy alto** | Verde aún más oscuro. Los jugadores van un 20 % más lentos y el balón rueda un 20 % menos. |
 
-El césped solo cambia cómo rueda el balón por el suelo; los balones por alto no cambian. En el campo nevado no se ve el color del césped, pero sí cuenta para el balón.
+Los balones por alto no cambian. En el campo nevado no se ve el color del césped, pero sí cuenta para la velocidad.
 
 La vista de la derecha muestra el campo del partido que estás cambiando.
 

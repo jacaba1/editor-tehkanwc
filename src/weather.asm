@@ -34,11 +34,12 @@ GMASK:  equ PARAMS+9        ;  grass 0-3: ball rolling mask (short = push, long 
 PREC4:  equ 05a00h
 PAL13R: equ 05a40h
 GSHADE: equ 05a60h
-BLUET:  equ 07e00h          ; 15 x 32 bytes, one table per match
+BLUET:  equ 05420h          ; 15 x 32 bytes, one table per match
 TB:     equ 0c241h          ; sub RAM (only cleared at boot): blue bits of this row
 CURG:   equ 0c242h          ; grass of this match (0 short, 1 normal, 2 long, 3 very long)
 SLIPC:  equ 0c243h          ; frames the dribbler has been on mud/spots
 BOOSTF: equ 0c244h          ; fricm adds instead of subtracting
+PSHAD:  equ 0c250h          ; 22 players x 8: x last raw, x written, y last raw, y written
 PRECS:  equ 05b00h          ; 4 x 64 bytes: pal0 1-8, pal11 1-5, pal14, spr4 11-12
 BMS:    equ 05c00h          ; 15 bitmaps of 512 bytes: matches 1-14, 2 players
 ; the championship: the main CPU counts matches in KCNT (instead of c0c0);
@@ -349,7 +350,8 @@ rs_nx:  pop bc
         djnz rs_lp
 
 ; ---- ball and dribbler on the pitch
-phys:   ld hl,COOL
+phys:   call pspeed
+        ld hl,COOL
         ld a,(hl)
         or a
         jr z,ph_g
@@ -423,6 +425,94 @@ ph_dry: xor a
         ld (SLIPC),a
         ld a,0c9h
         ld (DSLOP),a
+        ret
+
+; grass length: every player runs 10 % faster (short), 10 % or 20 % slower.
+; A velocity the game has just set (and kept for two frames, so a half-written
+; one is never used) is scaled once; our own value is then left alone.
+pspeed: ld a,(CURG)
+        cp 1
+        ret z
+        ld ix,0c800h
+        ld iy,PSHAD
+        ld b,22
+ps_l:   push bc
+        ld c,7
+        call ps_v
+        ld c,0dh
+        call ps_v
+        ld de,040h
+        add ix,de
+        pop bc
+        djnz ps_l
+        ret
+; ix+c = velocity, iy = its 4 shadow bytes (moved on by 4)
+ps_v:   push ix
+        pop hl
+        ld b,0
+        add hl,bc
+        ld e,(hl)
+        inc hl
+        ld d,(hl)               ; de = velocity now
+        push hl
+        ld l,(iy+2)
+        ld h,(iy+3)
+        or a
+        sbc hl,de
+        jr z,ps_x               ; still ours
+        ld l,(iy+0)
+        ld h,(iy+1)
+        or a
+        sbc hl,de
+        ld (iy+0),e
+        ld (iy+1),d
+        jr nz,ps_x              ; new: wait a frame
+        call pscale
+        pop hl
+        ld (hl),d
+        dec hl
+        ld (hl),e
+        ld (iy+2),e
+        ld (iy+3),d
+        jr ps_n
+ps_x:   pop hl
+ps_n:   inc iy
+        inc iy
+        inc iy
+        inc iy
+        ret
+; de = de * 1.094 (short), 0.906 (long) or 0.781 (very long)
+pscale: ld h,d
+        ld l,e
+        sra h
+        rr l
+        sra h
+        rr l
+        sra h
+        rr l
+        sra h
+        rr l                    ; hl = q = v/16
+        ld b,h
+        ld c,l
+        sra h
+        rr l
+        add hl,bc               ; 1.5 q
+        ld a,(CURG)
+        cp 3
+        jr nz,psc_1
+        add hl,bc
+        add hl,bc               ; 3.5 q
+psc_1:  ld a,(CURG)
+        or a
+        jr z,psc_add
+        ex de,hl
+        or a
+        sbc hl,de
+        ex de,hl
+        ret
+psc_add:
+        add hl,de
+        ex de,hl
         ret
 
 ; on mud / spots: after SLIPT frames with the ball at his feet the dribbler

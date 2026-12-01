@@ -20,7 +20,7 @@ const OTAB_OFF = 430, SPRATE_OFF = 395, CODE_AT = 0x5100;
 const WCODE = hex('%WCODE%');
 const WCODE_AT = 0x7a00, PARAMS = 0x5700, PRECS = 0x5b00, BMS = 0x5c00, DSLOW = 0xcfa7;
 // weather.asm labels (see mk_templates.py): wx 7a00 (jp), rowhk 7a03 (jp), balat 7a06
-const W_STUB = 0x5408, PREC4 = 0x5a00, PAL13R = 0x5a40, GSHADE = 0x5a60, BLUET = 0x7e00;          // BLUET: 32 bytes per match
+const W_STUB = 0x5408, PREC4 = 0x5a00, PAL13R = 0x5a40, GSHADE = 0x5a60, BLUET = 0x5420;          // BLUET: 32 bytes per match
 const NM_AT = 0x5780, SEQ_AT = 0x5781, WCFG_AT = 0x5790, MAXM = 14, SLOTS = MAXM + 1;   // slot 14 = 2 players
 const TEAM_RAM = 0xcfec, CAPB_RAM = 0xcfed, KCNT_RAM = 0xcdff;
 // co-op: 2 players on the same team against the CPU (sub code at 57a0, see coop.asm)
@@ -66,7 +66,7 @@ function matchesOf(cfg) { const m = cfg.matches || {}, n = Math.max(1, Math.min(
 const BALL_PAL = 0x0eb3;           // sprite palette 6 (free), the ball is moved there
 const GRASS_PAL = 0x0ef3;          // bg palettes (pal 0 = grass, 11 = pitch border)
 const WEATHERS = ['Normal', 'Lluvia (barro)', 'Nieve leve', 'Campo nevado', 'Barro con charcos'];
-const GRASSES = ['Césped corto', 'Césped normal', 'Césped alto', 'Césped muy alto'];
+const GRASSES = ['Césped corto (+10 %)', 'Césped normal', 'Césped alto (−10 %)', 'Césped muy alto (−20 %)'];
 const SX = [4,0,12,8,20,16,28,24].concat([4,0,12,8,20,16,28,24].map(x => 256 + x));
 const SY = [0,1,2,3,4,5,6,7].map(i => i * 32).concat([0,1,2,3,4,5,6,7].map(i => 512 + i * 32));
 const XO = [4,0,12,8,20,16,28,24];

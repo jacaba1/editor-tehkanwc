@@ -1,12 +1,12 @@
 # Guía del editor
 
-El editor tiene seis apartados. Se hacen en orden, de arriba abajo, pero después del primero puedes volver a cualquiera cuando quieras.
+Antes de empezar cargas la ROM original una sola vez. Después el editor tiene cinco apartados, que puedes hacer en el orden que quieras.
 
 [← Volver al inicio](../README.md)
 
 ---
 
-## 1 · Carga la ROM original
+## Antes de empezar: carga la ROM original
 
 ![Carga la ROM](img/editor_rom.png)
 
@@ -14,10 +14,11 @@ Pulsa en el recuadro o arrastra tu `tehkanwc.zip` encima.
 
 - Tiene que ser la ROM **original**, el set `tehkanwc` de MAME (Tehkan World Cup, set 1). El editor comprueba los archivos y avisa si alguno no coincide.
 - La ROM no sale de tu ordenador: se lee y se modifica dentro del navegador.
+- El navegador la recuerda. La próxima vez que abras el editor, este paso no aparece y empiezas directamente en las plantillas. Para usar otra ROM, pulsa **cambiar ROM**, arriba junto al título.
 
 ---
 
-## 2 · Empieza desde una plantilla
+## 1 · Empieza desde una plantilla
 
 ![Plantillas](img/editor_plantilla.png)
 
@@ -42,7 +43,7 @@ La plantilla reemplaza **todos** los equipos. Después puedes cambiar cualquier 
 
 ---
 
-## 3 · Edita los equipos
+## 2 · Edita los equipos
 
 ![Edita los equipos](img/editor_equipos.png)
 
@@ -64,13 +65,13 @@ A la derecha ves cómo queda: los jugadores en el campo, el portero, la foto de 
 
 Límites del juego original:
 
-- En una misma versión puede haber como mucho **dos tipos de dibujo distintos**. Por ejemplo, rayas verticales y banda sí, pero no las tres a la vez. El editor avisa si te pasas.
+- En una misma versión puede haber como mucho **dos tipos de dibujo distintos**. Por ejemplo, rayas verticales y banda sí, pero no las tres a la vez. El editor lo recuerda con un aviso encima de los equipos, y si eliges un tercer tipo la camiseta queda lisa.
 - En la **foto de presentación** solo se ven las rayas verticales. Los demás dibujos salen lisos.
 - En la **foto de la pantalla de victoria** se ven las rayas verticales y las horizontales. La banda diagonal sale lisa.
 
 ---
 
-## 4 · Campeonato, balón y campo
+## 3 · Campeonato, balón y campo
 
 ![Campeonato, balón y campo](img/editor_campo.png)
 
@@ -104,7 +105,7 @@ La vista de la derecha muestra el campo del partido que estás cambiando.
 
 ---
 
-## 5 · Opciones
+## 4 · Opciones
 
 ![Opciones](img/editor_opciones.png)
 
@@ -137,7 +138,7 @@ Justo después de un tiro o de un pase bombeado, mueve el control hacia un lado 
 
 ---
 
-## 6 · Descarga
+## 5 · Descarga
 
 ![Descarga](img/editor_descarga.png)
 

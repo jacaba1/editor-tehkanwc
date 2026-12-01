@@ -10,7 +10,12 @@ main{max-width:1000px;margin:0 auto;padding:20px 16px 48px}
 .hero{text-align:center;padding:8px 0 4px}
 .hero img{display:block;width:min(440px,100%);height:auto;margin:0 auto 6px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))}
 h1{font-size:clamp(30px,6vw,46px);line-height:1.1;margin:0 0 10px;letter-spacing:.5px;font-weight:800}
-.hero .sub{max-width:720px;margin:0 auto 24px}
+.hero .sub{max-width:720px;margin:0 auto 14px}
+.hero .links{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:center;align-items:center;margin:0 0 24px}
+.readme{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:var(--acc);color:var(--acc-ink);font-weight:600;text-decoration:none}
+.readme:hover{filter:brightness(1.08)}
+.linkbtn{background:none;border:0;padding:0;color:var(--acc);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+.callout{border:1px solid var(--line);border-left:4px solid #d9a400;background:var(--chip);border-radius:8px;padding:8px 12px;margin:0 0 12px;font-size:14px}
 .sub{color:var(--mute);margin:0 0 20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
 .card h2{font-size:16px;margin:0 0 10px}
@@ -71,11 +76,12 @@ ol{padding-left:20px;margin:6px 0}
 <header class="hero">
 <img src="data:image/webp;base64,%HEADLOGO%" alt="Tehkan World Cup" width="640" height="300">
 <h1>Editor Tehkan World Cup</h1>
+<div class="links"><a class="readme" href="https://github.com/jacaba1/editor-tehkanwc#readme" target="_blank" rel="noopener">📖 Qué puede hacer el editor y cómo se usa</a><span class="note hidden" id="romline">ROM original cargada · <button class="linkbtn" id="changeRom">cambiar ROM</button></span></div>
 <p class="sub">Cambia nombres, equipaciones (también la del portero), piel y pelo de los 9 equipos, y elige el color del balón y cómo está el campo en cada partido (barro, nieve), y decide si el juego lleva pase corto, tiros con efecto y entradas. Todo se hace en tu navegador: la ROM no sale de tu ordenador.</p>
 </header>
 
 <section class="card" id="step1">
-  <h2>1 · Carga la ROM original</h2>
+  <h2>Carga la ROM original</h2>
   <div class="drop" id="drop" tabindex="0" role="button">Pulsa aquí o arrastra tu <b>tehkanwc.zip</b> original (Tehkan World Cup, set 1)</div>
   <input type="file" id="file" accept=".zip" class="hidden">
   <p id="status" class="note" aria-live="polite"></p>
@@ -83,14 +89,15 @@ ol{padding-left:20px;margin:6px 0}
 
 <div id="app" class="hidden">
 <section class="card">
-  <h2>2 · Empieza desde una plantilla</h2>
+  <h2>1 · Empieza desde una plantilla</h2>
   <div class="row" id="presets">
   </div>
   <p class="note">La plantilla reemplaza todos los equipos. Luego puedes cambiar lo que quieras.</p>
 </section>
 
 <section class="card">
-  <h2>3 · Edita los equipos</h2>
+  <h2>2 · Edita los equipos</h2>
+  <p class="callout"><b>Ojo con las franjas:</b> en una misma versión solo se pueden usar <b>dos tipos de franjas</b> distintos entre todos los equipos (por ejemplo, rayas verticales y banda diagonal, pero no también horizontales). Los equipos lisos no cuentan.</p>
   <div class="teams" id="teams" role="tablist"></div>
   <div class="editor">
     <div class="f" id="form">
@@ -126,7 +133,7 @@ ol{padding-left:20px;margin:6px 0}
 </section>
 
 <section class="card">
-  <h2>4 · Campeonato, balón y campo</h2>
+  <h2>3 · Campeonato, balón y campo</h2>
   <div class="f" style="grid-template-columns:110px 1fr">
     <label for="c_ball">Balón</label>
     <div class="cw"><input type="color" id="c_ball"><label for="c_spots" class="note">manchas</label><input type="color" id="c_spots"><button id="r_ball" class="reset hidden">Original</button>
@@ -154,7 +161,7 @@ ol{padding-left:20px;margin:6px 0}
 </section>
 
 <section class="card">
-  <h2>5 · Opciones</h2>
+  <h2>4 · Opciones</h2>
   <label class="chk"><input type="checkbox" id="passes" checked><span><b>Pase corto</b><br><span class="note">Toque rápido = pase raso, mantener = pase bombeado, mantener más = tiro fuerte. Sin marcar, el control es el original.</span></span></label>
   <div class="chk" style="margin-top:10px"><span style="width:18px"></span><span><label for="lob"><b>Pase bombeado</b></label>
     <select id="lob" style="font:inherit;margin-left:8px;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
@@ -172,7 +179,7 @@ ol{padding-left:20px;margin:6px 0}
 </section>
 
 <section class="card">
-  <h2>6 · Descarga</h2>
+  <h2>5 · Descarga</h2>
   <div class="row"><label for="folder">Nombre de la versión</label><input type="text" id="folder" class="folder" value="mio"></div>
   <div class="row" style="margin-top:12px">
     <button class="primary" id="dlPack">Descargar paquete para MAME (.zip)</button>
@@ -227,9 +234,10 @@ async function loadZip(buf,quiet){
     if(!quiet){try{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));store.set('twc_rom',btoa(s));}catch(e){}}
     let saved=null;try{saved=JSON.parse(store.get('twc_cfg')||'null')}catch(e){}
     cfg=saved&&saved.opp&&saved.opp.length===7?saved:blank();
-    $('app').classList.remove('hidden'); buildSwatches(); renderAll();
+    $('app').classList.remove('hidden'); $('step1').classList.add('hidden'); $('romline').classList.remove('hidden'); buildSwatches(); renderAll();
   }catch(e){st.innerHTML='';const s=document.createElement('span');s.className='err';s.textContent='No se pudo leer el zip: '+e.message;st.append(s);}
 }
+$('changeRom').onclick=()=>{$('step1').classList.remove('hidden');$('step1').scrollIntoView({behavior:'smooth'});$('file').click();};
 const drop=$('drop');
 drop.onclick=()=>$('file').click(); drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
 $('file').onchange=async e=>{const f=e.target.files[0];if(f)loadZip(await f.arrayBuffer())};

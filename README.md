@@ -13,9 +13,9 @@ Todo funciona en tu navegador: la ROM no se sube a ningún sitio y tus ROMs orig
 ## Empezar en 1 minuto
 
 1. Abre **`index.html`** en el navegador. Funciona sin conexión; con GitHub Pages también se puede usar desde una dirección web.
-2. Pulsa en el recuadro y elige tu `tehkanwc.zip` original. El editor comprueba que es la versión correcta.
+2. La primera vez, pulsa en el recuadro y elige tu `tehkanwc.zip` original. El editor comprueba que es la versión correcta y la recuerda para las siguientes veces.
 3. Elige una plantilla (Mundial, Champions League, La Liga…) y cambia lo que quieras. Para cambiar un equipo, elígelo de la lista por liga y equipo.
-4. En **6 · Descarga**, ponle un nombre a tu versión y pulsa **Descargar paquete para MAME**.
+4. En **5 · Descarga**, ponle un nombre a tu versión y pulsa **Descargar paquete para MAME**.
 5. Descomprime el paquete en la carpeta de MAME (donde está `mame.exe`) y haz doble clic en `jugar_<nombre>.bat`.
 
 La guía completa, con capturas de cada apartado, está en **[docs/GUIA.md](docs/GUIA.md)**.
@@ -25,7 +25,7 @@ La guía completa, con capturas de cada apartado, está en **[docs/GUIA.md](docs
 | | Característica | Detalle |
 |---|---|---|
 | 👕 | **9 equipos** | Tu equipo (jugador 1), jugador 2 y los 7 rivales: nombre de 3 letras y color del nombre en el marcador. |
-| 🎽 | **Equipaciones** | Camiseta lisa, con rayas verticales u horizontales o con banda diagonal. También pantalón, medias, piel, pelo y la equipación del portero. |
+| 🎽 | **Equipaciones** | Camiseta lisa, con rayas verticales u horizontales o con banda diagonal (como mucho dos de estos tipos de franja en cada versión). También pantalón, medias, piel, pelo y la equipación del portero. |
 | 🖼️ | **Fotos** | La foto de presentación de cada equipo y la foto de la pantalla de victoria salen con las equipaciones que elijas. |
 | 🏆 | **Campeonato** | De 1 a 14 partidos, con el rival de cada uno a tu elección. Se pueden repetir rivales. |
 | 🌧️ | **Campo** | En cada partido el campo puede estar normal, con lluvia (charcos de barro), con nieve leve o con nieve fuerte. Tú decides dónde salen las manchas, cuántas hay y cuánto frenan. |
@@ -41,13 +41,15 @@ La guía completa, con capturas de cada apartado, está en **[docs/GUIA.md](docs
 
 ## Así queda en el juego
 
-| Presentación de los equipos |
+| Presentación de los equipos (rayas verticales del Barcelona, el Atlético y Racing) |
 |---|
 | ![Presentación](docs/img/juego_liga.png) |
 
 | Campo con barro, nieve leve y nieve fuerte | Pantalla de victoria con la equipación elegida |
 |---|---|
 | ![Campo](docs/img/juego_campo.png) | ![Victoria](docs/img/juego_victoria.png) |
+
+**Los jugadores en el campo**, con rayas verticales, rayas horizontales y banda diagonal:
 
 ![Rayas en los jugadores](docs/img/juego_rayas.png)
 

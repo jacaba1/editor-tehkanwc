@@ -13,6 +13,7 @@ Todo funciona en tu navegador: la ROM no se sube a ningún sitio y tus ROMs orig
 ## Empezar en 1 minuto
 
 1. Abre **`index.html`** en el navegador. Funciona sin conexión; con GitHub Pages también se puede usar desde una dirección web.
+              https://jacaba1.github.io/editor-tehkanwc/
 2. La primera vez, pulsa en el recuadro y elige tu `tehkanwc.zip` original. El editor comprueba que es la versión correcta y la recuerda para las siguientes veces.
 3. Elige una plantilla (Mundial, Champions League, La Liga…) y cambia lo que quieras. Para cambiar un equipo, elígelo de la lista por liga y equipo.
 4. En **5 · Descarga**, ponle un nombre a tu versión y pulsa **Descargar paquete para MAME**.

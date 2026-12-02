@@ -179,7 +179,8 @@ ol{padding-left:20px;margin:6px 0}
   <h2>4 · Opciones</h2>
   <div class="chk" style="margin-bottom:14px"><span style="width:18px"></span><span><label for="brand"><b>Logo y copa</b></label>
     <select id="brand" style="font:inherit;margin-left:8px;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></select><br>
-    <span class="note">Cambia el logotipo de la pantalla de título, el logo pequeño de la pantalla de la copa y de la de victoria, y la copa de la pantalla de presentación. «Originales» deja los del juego (Tehkan World Cup).</span></span></div>
+    <span class="note">Cambia el logotipo de la pantalla de título, el logo pequeño de la pantalla de la copa y de la de victoria, y la copa de la pantalla de presentación. «Originales» deja los del juego (Tehkan World Cup).</span>
+    <figure style="margin:10px 0 0"><img id="brandex" alt="Ejemplo: título, pantalla de la copa y victoria" style="display:block;width:100%;max-width:784px;height:auto;border-radius:6px;image-rendering:pixelated;background:#000"><figcaption class="note" style="margin-top:4px">Ejemplo en el juego: título, pantalla de la copa y pantalla de victoria.</figcaption></figure></span></div>
   <label class="chk"><input type="checkbox" id="passes" checked><span><b>Pase corto</b><br><span class="note">Toque rápido = pase raso, mantener = pase bombeado, mantener más = tiro fuerte. Sin marcar, el control es el original.</span></span></label>
   <div class="chk" style="margin-top:10px"><span style="width:18px"></span><span><label for="spass"><b>Largo del pase raso</b></label>
     <select id="spass" style="font:inherit;margin-left:8px;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
@@ -287,7 +288,9 @@ $('resetTeam').onclick=()=>{const t=team(cur);t.shirt=t.shorts=t.socks=t.skin=t.
 $('passes').onchange=e=>{cfg.passes=e.target.checked;$('lob').disabled=$('spass').disabled=!cfg.passes;changed(true)};
 $('spass').onchange=e=>{cfg.spass=+e.target.value;changed(true)};
 C.BRAND_LIST.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;$('brand').append(o)});
-$('brand').onchange=e=>{cfg.brand=e.target.value;changed(true)};
+const BRANDEX={'':'data:image/webp;base64,%BRANDEX_og%',cl:'data:image/webp;base64,%BRANDEX_cl%',pl:'data:image/webp;base64,%BRANDEX_pl%'};
+const showBrand=()=>{$('brandex').src=BRANDEX[cfg.brand||'']||BRANDEX[''];};
+$('brand').onchange=e=>{cfg.brand=e.target.value;showBrand();changed(true)};
 $('lob').onchange=e=>{const v=e.target.value;cfg.lob=v==='var'?'var':+v;changed(true)};
 $('spin').onchange=e=>{cfg.spin=+e.target.value;changed(true)};
 $('tackle').onchange=e=>{cfg.tackle=e.target.checked;changed(true)};
@@ -391,7 +394,7 @@ function renderAll(){
   FIELDS.forEach(f=>{$('c_'+f).value=toHex(t[f]||o[f]);$('o_'+f).textContent=t[f]?'':'(original)';$('r_'+f).classList.toggle('hidden',!t[f]);});
   $('passes').checked=cfg.passes!==false;
   if(cfg.lob===undefined)cfg.lob=0; $('lob').value=String(cfg.lob); $('lob').disabled=cfg.passes===false;
-  if(!C.BRAND_LIST.some(b=>b[0]===cfg.brand))cfg.brand=''; $('brand').value=cfg.brand;
+  if(!C.BRAND_LIST.some(b=>b[0]===cfg.brand))cfg.brand=''; $('brand').value=cfg.brand; showBrand();
   if(![0,10,20,30].includes(+cfg.spass))cfg.spass=0; $('spass').value=String(cfg.spass); $('spass').disabled=cfg.passes===false;
   if(cfg.spin===undefined)cfg.spin=128; $('spin').value=String(cfg.spin);
   if(cfg.tackle===undefined)cfg.tackle=true; $('tackle').checked=cfg.tackle;

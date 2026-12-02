@@ -134,7 +134,7 @@ Elige qué logo y qué copa salen en el juego:
 | **Champions League** | Logo «Tehkan Champions League» y la copa de la Champions. |
 | **Premier League** | Logo «Tehkan Premier League» y la copa de la Premier. |
 
-El logo grande sale en la pantalla de título; el pequeño, en la pantalla de la copa y en la de victoria. La copa sale en la pantalla de presentación («World Football Championship»). La copita que levantan los jugadores en el dibujo de victoria sigue siendo la original.
+Debajo del selector se ve una captura de ejemplo de la opción elegida. El logo grande sale en la pantalla de título; el pequeño, en la pantalla de la copa y en la de victoria. La copa sale en la pantalla de presentación («World Football Championship»). La copita que levantan los jugadores en el dibujo de victoria sigue siendo la original.
 
 ![Champions League: título, copa y victoria](img/logo_champions.png)
 

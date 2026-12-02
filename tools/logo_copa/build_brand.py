@@ -13,7 +13,7 @@ main = open(ROM + 'twc-1.bin', 'rb').read()
 sub = open(ROM + 'twc-4.bin', 'rb').read()
 til = open(ROM + 'twc-11.bin', 'rb').read() + open(ROM + 'twc-9.bin', 'rb').read()
 
-def rgba_from(path, bg, thr, crop=None, erase=()):
+def rgba_from(path, bg, thr, crop=None, erase=(), holes=False):
     im = Image.open(path).convert('RGB')
     if crop: im = im.crop(crop)
     d = ImageDraw.Draw(im)
@@ -29,6 +29,22 @@ def rgba_from(path, bg, thr, crop=None, erase=()):
         if y < 0 or x < 0 or y >= h or x >= w or mask[y, x] or not near[y, x]: continue
         mask[y, x] = True
         st += [(y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)]
+    if holes:
+        # background enclosed by the cup's handles: big patches of background colour lying in the
+        # left or right third of the picture
+        lab = np.zeros((h, w), int); n = 0
+        for y0 in range(h):
+            for x0 in range(w):
+                if near[y0, x0] and not mask[y0, x0] and not lab[y0, x0]:
+                    n += 1; st = [(y0, x0)]; lab[y0, x0] = n; pts = []
+                    while st:
+                        cy, cx = st.pop(); pts.append((cy, cx))
+                        for ny, nx in ((cy + 1, cx), (cy - 1, cx), (cy, cx + 1), (cy, cx - 1)):
+                            if 0 <= ny < h and 0 <= nx < w and near[ny, nx] and not mask[ny, nx] and not lab[ny, nx]:
+                                lab[ny, nx] = n; st.append((ny, nx))
+                    xs = [q[1] for q in pts]
+                    if len(pts) > 2000 and (max(xs) < w * 0.36 or min(xs) > w * 0.64):
+                        for q in pts: mask[q] = True
     al = np.where(mask, 0, 255).astype(np.uint8)
     out = Image.fromarray(np.dstack([a.astype(np.uint8), al]), 'RGBA')
     return out.crop(out.getbbox())
@@ -184,7 +200,7 @@ def build(name, logo, cup):
 
 W = (255, 255, 255); K = (0, 0, 0)
 cl_logo = rgba_from(IN + 'cl_logo.jpg', K, 40, erase=[(690, 560, 820, 650)])
-cl_cup = rgba_from(IN + 'cl_cup.jpg', W, 18, crop=(60, 30, 540, 710))
+cl_cup = rgba_from(IN + 'cl_cup.jpg', W, 18, crop=(60, 30, 540, 710), holes=True)
 def shield(path):
     # the white inside the shield must stay: opaque = not white, or inside the shield
     # (convex hull of the coloured pixels, below the shield's top edge)
@@ -209,8 +225,8 @@ def shield(path):
     out = Image.fromarray(np.dstack([a.astype(np.uint8), al]), 'RGBA')
     print('shield top', top)
     return out.crop(out.getbbox())
-pl_logo = shield(IN + 'pl_logo.png')
-pl_cup = rgba_from(IN + 'pl_cup.jpg', W, 18)
+pl_logo = rgba_from(IN + 'pl_logo.png', K, 40)
+pl_cup = rgba_from(IN + 'pl_cup.jpg', K, 30)
 for n, im in (('cl_logo', cl_logo), ('cl_cup', cl_cup), ('pl_logo', pl_logo), ('pl_cup', pl_cup)):
     print(n, im.size); im.save(S + 'brand/cut_%s.png' % n)
 res = {'cl': build('cl', cl_logo, cl_cup), 'pl': build('pl', pl_logo, pl_cup)}

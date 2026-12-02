@@ -2,7 +2,7 @@
 """Genera el editor de una sola página (index.html en la raíz del repositorio).
 
 Une page.html + core.js + presets.js y mete dentro los datos (código Z80 ya
-ensamblado, logotipo, gráficos de la pantalla de victoria).
+ensamblado, logos y copas, gráficos de la pantalla de victoria).
 Uso:  python3 src/build.py
 """
 import os
@@ -11,7 +11,7 @@ R = os.path.dirname(S)
 rd = lambda n: open(os.path.join(S, n), encoding='utf-8').read()
 core = rd('core.js')
 for key, fn in [('%PHOTO_TILES%', None), ('%CODE%', 'code_template3.hex'), ('%WCODE%', 'code_weather.hex'),
-                ('%CCODE%', 'code_coop.hex'), ('%LOGO%', 'logo_patch.json'), ('%VCHARS%', 'vic_chars.json'),
+                ('%CCODE%', 'code_coop.hex'), ('%BRANDS%', 'brands.json'), ('%VCHARS%', 'vic_chars.json'),
                 ('%VSHIRT%', 'vic_shirt.json')]:
     val = ' '.join(rd('photo_tiles.txt').split()) if fn is None else rd(fn).strip()
     core = core.replace(key, val)

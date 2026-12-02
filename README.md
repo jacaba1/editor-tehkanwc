@@ -28,6 +28,7 @@ La guía completa, con capturas de cada apartado, está en **[docs/GUIA.md](docs
 | 👕 | **9 equipos** | Tu equipo (jugador 1), jugador 2 y los 7 rivales: nombre de 3 letras y color del nombre en el marcador. |
 | 🎽 | **Equipaciones** | Camiseta lisa, con rayas verticales u horizontales o con banda diagonal (como mucho dos de estos tipos de franja en cada versión). También pantalón, medias, piel, pelo y la equipación del portero. |
 | 🖼️ | **Fotos** | La foto de presentación de cada equipo y la foto de la pantalla de victoria salen con las equipaciones que elijas. |
+| 🏅 | **Logo y copa** | Logo de título y copa del juego originales (World Cup), de la Champions League o de la Premier League. |
 | 🏆 | **Campeonato** | De 1 a 14 partidos, con el rival de cada uno a tu elección. Se pueden repetir rivales. |
 | 🌧️ | **Campo** | En cada partido el campo puede estar normal, con lluvia (manchas de barro), con barro con charcos (manchas marrones y charcos azul claro), con nieve leve o completamente nevado. Tú decides dónde salen las manchas, cuántas hay y cuánto frenan. |
 | 🌱 | **Césped** | En cada partido, césped corto (verde más claro, jugadores y balón un 10 % más rápidos), normal, alto (más oscuro, un 10 % más lentos) o muy alto (aún más oscuro, un 20 % más lentos), o seco (verde amarillento, un 15 % más rápidos). |

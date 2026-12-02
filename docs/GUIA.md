@@ -125,6 +125,21 @@ La vista de la derecha muestra el campo del partido que estás cambiando.
 
 ![Opciones](img/editor_opciones.png)
 
+### Logo y copa
+Elige qué logo y qué copa salen en el juego:
+
+| Opción | Qué cambia |
+|---|---|
+| **Originales (World Cup)** | Nada: el logo «Tehkan World Cup» y la copa del Mundial, como en el original. |
+| **Champions League** | Logo «Tehkan Champions League» y la copa de la Champions. |
+| **Premier League** | Logo «Tehkan Premier League» y la copa de la Premier. |
+
+El logo grande sale en la pantalla de título; el pequeño, en la pantalla de la copa y en la de victoria. La copa sale en la pantalla de presentación («World Football Championship»). La copita que levantan los jugadores en el dibujo de victoria sigue siendo la original.
+
+![Champions League: título, copa y victoria](img/logo_champions.png)
+
+![Premier League: título, copa y victoria](img/logo_premier.png)
+
 ### Pase corto
 ![Pase corto](img/controles.svg)
 

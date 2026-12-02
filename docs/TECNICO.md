@@ -18,14 +18,14 @@ src/
   code_*.hex          código Z80 ya ensamblado (lo usa build.py)
   header_logo.webp    logotipo de la cabecera de la página
   grass.png           césped del fondo de la página (16x32, sacado de una captura del juego)
-  logo_patch.json     logotipo alternativo para la pantalla de inicio (desactivado en el editor)
+  brands.json         logos y copas de la Champions y la Premier (de tools/logo_copa/build_brand.py)
   vic_chars.json      cambios en los gráficos de la pantalla de victoria (XOR, sin datos de la ROM)
   vic_shirt.json      posiciones de las camisetas en esa pantalla
   photo_tiles.txt     tiles de la foto de presentación
 tools/
   wbuild.js           genera una ROM desde la línea de órdenes (Node)
   plantillas/         Excel de plantillas y equipaciones, y gen_presets.py que crea src/presets.js
-  logo/               conversión de una imagen al logotipo del juego
+  logo_copa/          conversión de las imágenes de logo y copa a parches de la ROM
   victoria/           análisis de la pantalla de victoria
   pruebas/            scripts Lua de MAME usados para probar
 docs/                 esta documentación y sus imágenes
@@ -88,7 +88,7 @@ Paletas en formato xBGR444 big-endian. La RAM compartida está en C800-CFFF. La 
 | Campo y balón | Código en la CPU secundaria (en 7a00; en 5408 queda un salto) que pinta barro, charcos y nieve por partido, frena al balón y al jugador y cambia la paleta del balón. Los charcos de agua usan la paleta 13 del fondo, libre durante los partidos; `BLUET` (7e00, 32 bytes por partido) dice qué bloques de 4×4 tiles son agua. El césped (bits 4-6 de cada byte de `WCFG`: 0 corto, 1 normal, 2 alto, 3 muy alto, 4 seco) cambia los verdes de las paletas 0 y 11, empuja o frena el balón cuando rueda y multiplica la velocidad de los 22 jugadores (×1,094, ×1,141, ×0,906 o ×0,781; en el seco el balón recibe además el empuje del corto cada dos fotogramas) cada vez que el juego la cambia y se mantiene dos fotogramas (copias en la RAM de la secundaria, C250-C2FF; las variables del campo van en C300-C304, porque C241-C247 son del modo «Juntos»). Los resbalones cuentan los fotogramas del jugador con el balón sobre una mancha (la cuenta solo vuelve a cero cuando el balón queda suelto: 40, 24 o 12 fotogramas) y lo ponen en el estado de entrada (6) ya iniciado. |
 | Campeonato | Contador de partidos y tabla de rivales propia; la secundaria indica el rival a la principal. |
 | Juntos | Diez puntos de lectura del mando cambiados para que dos jugadores del mismo equipo sean humanos; la CPU secundaria elige el futbolista del segundo jugador y dibuja su cursor. |
-| Logotipo (ya no se usa: su sitio en la ROM secundaria, 7a00, lo ocupa ahora el código del campo) | Tiles de fondo libres (0x300-0x391), registros de filas nuevos y paleta 13 del fondo; logotipo pequeño en dos mapas. |
+| Logo y copa | Logo de título: tiles de fondo 0x300-0x3FF (el juego nunca los muestra), paleta 13 del fondo y registros de filas nuevos en la ROM secundaria (lista en 5040, filas en 5600; el puntero de la lista está en 4958). Logo pequeño: tiles 0x1B0-0x1FF y 0x135-0x139, mapas en main 285A y sub 4D9F (pantallas de la copa y de victoria). Copa: los tiles de la copa original (0x181-0x1DD), mapas de 4×20 en main BCC7 y sub 4D91, paleta 12 del fondo (el texto de esa pantalla conserva los colores 1 y 15). |
 
 ## Pruebas
 

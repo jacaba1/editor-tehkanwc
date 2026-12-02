@@ -25,19 +25,23 @@ const NM_AT = 0x5780, SEQ_AT = 0x5781, WCFG_AT = 0x5790, MAXM = 14, SLOTS = MAXM
 const TEAM_RAM = 0xcfec, CAPB_RAM = 0xcfed, KCNT_RAM = 0xcdff;
 // co-op: 2 players on the same team against the CPU (sub code at 57a0, see coop.asm)
 const CCODE = hex('%CCODE%'), CCODE_AT = 0x57a0, CCHK = 0x59c3, SPOWN_OFF = 325, SPINF_RAM = 0xcffc;
-// title logo "El Templo del Arcade" (converted by logo/build_logo.py): bg tiles, bg palette 13,
-// trophy-screen small logo map (main 285a) and the title row records (sub 7a00, list pointer at sub 4958)
-const LOGO = JSON.parse('%LOGO%');
-function setLogo(main, sub, til) {
-  for (const [code, h] of LOGO.til) til.set(hex(h), code * 64);
-  patch(main, 0x1093, Array.from(hex('000007500c000007000b000f077f0ddf06660777088809990bbb0ddd0fff0aaf')), Array.from(hex(LOGO.main[0][1])));
-  patch(main, 0x285a, Array.from(get(main, 0x285a, 64)), Array.from(hex(LOGO.main[1][1])));
-  const sb = hex(LOGO.sub[0][1]);
-  for (let i = 0; i < sb.length; i++) if (sub[LOGO.sub[0][0] + i] !== 0xff) throw new Error('twc-4 inesperada');
-  sub.set(sb, LOGO.sub[0][0]);
-  patch(sub, 0x4958, [0x95, 0x49], Array.from(hex(LOGO.sub[1][1])));
-  // the sub CPU's own copy of the small logo (attract mode), 8 rows of 8 (code, attr) pairs
-  for (const [at, h] of LOGO.subsmall) { const n = hex(h); if (!get(sub, at, 16).every((v, i) => !v || (i & 1 ? v === 0x1d : true))) throw new Error('twc-4 inesperada'); sub.set(n, at); }
+// title logo, small logo (trophy and victory screens) and cup (trophy screen), made from the
+// user's pictures by brand_tools/build_brand.py. cfg.brand: '' original, 'cl' Champions, 'pl' Premier.
+// Title: bg tiles 0x300-0x3ff (never shown by the game), bg palette 13, row records in sub ROM
+// (pointer list 5040, records 5600, list pointer at sub 4958). Small logo: tile pool in 0x1b0-0x1ff,
+// maps at main 285a and sub 4d9f. Cup: the trophy's own tiles, bg palette 12 (the screen's text keeps
+// colours 1 and 15), 4 x 20 maps at main bcc7 and sub 4d91.
+const BRANDS = JSON.parse('%BRANDS%'), BRAND_LIST = [['', 'Originales (World Cup)'], ['cl', 'Champions League'], ['pl', 'Premier League']];
+function setBrand(main, sub, til, brand) {
+  const B = BRANDS[brand]; if (!B) return;
+  for (const [code, h] of B.til) til.set(hex(h), code * 64);
+  for (const [at, h] of B.main) put(main, at, hex(h));
+  for (const [at, h] of B.sub) {
+    const n = hex(h);
+    if (at === 0x4958) { patch(sub, at, [0x95, 0x49], Array.from(n)); continue; }
+    if (at === 0x5040 || at === 0x5600) { for (let i = 0; i < n.length; i++) if (sub[at + i] !== 0xff) throw new Error('twc-4 inesperada (logo)'); }
+    sub.set(n, at);
+  }
 }
 const INPUT_SITES = [0x6073, 0x64da, 0x7096, 0x7380, 0x77a8, 0x9aaf, 0x9edf, 0x9f49, 0xa03f, 0xa204];
 function setCoop(main, sub, cfg) {
@@ -547,7 +551,7 @@ function build(files, cfg) {
   if (cfg.spin) patch(main, 0x519c, [0xdd, 0x21, 0x80, 0xcd], [0xcd, 0x4c, 0xce, 0x00]);
   setWeather(main, sub, cfg);
   setCoop(main, sub, cfg);
-  // the title logo option was dropped: its sub ROM area (7a00) now holds the weather code
+  setBrand(main, sub, til, cfg.brand);
   const out = Object.assign({}, files);
   out['twc-1.bin'] = main.slice(0, 0x4000); out['twc-2.bin'] = main.slice(0x4000, 0x8000); out['twc-3.bin'] = main.slice(0x8000);
   out['twc-4.bin'] = sub; out['twc-12.bin'] = gfx;
@@ -645,5 +649,5 @@ function writeZip(files) {
   return o;
 }
 
-G.TehkanCore = { usedStyles, check, build, originalKits, renderSprites, renderPhoto, renderLabel, renderPitch, renderBall, WEATHERS, GRASSES, PATTERNS, AMOUNTS, PL_LEVELS, BALL_LEVELS, FX_DEFAULT, MAXM, matchesOf, slots, readZip, writeZip, crc32, cleanName, P1_CHARS, P2_CHARS, OPP_CHARS, FONT };
+G.TehkanCore = { BRAND_LIST, usedStyles, check, build, originalKits, renderSprites, renderPhoto, renderLabel, renderPitch, renderBall, WEATHERS, GRASSES, PATTERNS, AMOUNTS, PL_LEVELS, BALL_LEVELS, FX_DEFAULT, MAXM, matchesOf, slots, readZip, writeZip, crc32, cleanName, P1_CHARS, P2_CHARS, OPP_CHARS, FONT };
 })(typeof window !== 'undefined' ? window : globalThis);

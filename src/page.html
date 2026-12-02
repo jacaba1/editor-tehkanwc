@@ -62,6 +62,8 @@ ol{padding-left:20px;margin:6px 0}
 .rounds{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
 .rsel{display:flex;flex-wrap:wrap;gap:6px}
 .rsel select{flex:1 1 120px;min-width:0}
+.rball{display:inline-flex;align-items:center;gap:4px}.rball input[type=color]{width:34px;height:30px;padding:0 2px}
+.rball .reset.hidden{display:inline-block;visibility:hidden}
 .fx{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;margin-top:14px}
 .fx .row{gap:6px}
 .rounds label{font-size:14px;color:var(--mute)}
@@ -137,9 +139,10 @@ ol{padding-left:20px;margin:6px 0}
 <section class="card">
   <h2>3 · Campeonato, balón y campo</h2>
   <div class="f" style="grid-template-columns:110px 1fr">
-    <label for="c_ball">Balón</label>
+    <label for="c_ball">Balón general</label>
     <div class="cw"><input type="color" id="c_ball"><label for="c_spots" class="note">manchas</label><input type="color" id="c_spots"><button id="r_ball" class="reset hidden">Original</button>
-      <span class="box" style="background:var(--field);border-radius:8px;padding:6px;display:inline-flex"><canvas id="cv_ball" style="image-rendering:pixelated"></canvas></span></div>
+      <span class="box" style="background:var(--field);border-radius:8px;padding:6px;display:inline-flex"><canvas id="cv_ball" style="image-rendering:pixelated"></canvas></span>
+      <span class="note" style="flex-basis:100%">Es el balón de todos los partidos. En la lista de partidos puedes darle a cada uno su propio balón (los dos colores de la derecha de cada fila: balón y manchas).</span></div>
   </div>
   <div class="wgrid">
     <div>
@@ -303,7 +306,7 @@ let pitchRound=0;
 const SL2P=C.MAXM;
 const slotName=i=>i===SL2P?'2 jugadores':'Partido '+(i+1)+(i===C.matchesOf(cfg).n-1?' (final)':'');
 const opt=(sel,list)=>{sel.innerHTML='';list.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.append(o)})};
-function normalize(){cfg.matches=C.matchesOf(cfg);cfg.weather=C.slots(cfg.weather,0);cfg.grass=C.slots(cfg.grass,1);cfg.wpat=C.slots(cfg.wpat,'rep');cfg.wamt=C.slots(cfg.wamt,3);}
+function normalize(){cfg.matches=C.matchesOf(cfg);cfg.weather=C.slots(cfg.weather,0);cfg.grass=C.slots(cfg.grass,1);cfg.wpat=C.slots(cfg.wpat,'rep');cfg.wamt=C.slots(cfg.wamt,3);cfg.balls=C.slots(cfg.balls,null);}
 const arr=k=>{normalize();return cfg[k];};
 let builtN=-1,builtCoop=null;
 function slotList(){const n=C.matchesOf(cfg).n,l=[];for(let i=0;i<n;i++)l.push(i);if(!cfg.coop)l.push(SL2P);return l;}
@@ -323,7 +326,13 @@ function buildRounds(){const r=$('rounds');r.innerHTML='';builtN=C.matchesOf(cfg
   const set=(k,v)=>{arr(k)[i]=v;pitchRound=i;changed()};
   s.onchange=()=>set('weather',+s.value);p.onchange=()=>set('wpat',p.value);a.onchange=()=>set('wamt',+a.value);g.onchange=()=>set('grass',+g.value);
   els.push(s,g,p,a);els.forEach(e=>e.onfocus=()=>{if(pitchRound!==i){pitchRound=i;renderAll()}});
-  box.append(...els);r.append(l,box);});}
+  const bw=document.createElement('span');bw.className='rball';
+  const bc=document.createElement('input');bc.type='color';bc.id='wb'+i;bc.title='Balón';bc.setAttribute('aria-label','Color del balón, '+slotName(i));
+  const bs=document.createElement('input');bs.type='color';bs.id='wbs'+i;bs.title='Manchas del balón';bs.setAttribute('aria-label','Manchas del balón, '+slotName(i));
+  const br=document.createElement('button');br.id='wbr'+i;br.className='reset';br.textContent='General';br.title='Usar el balón general';
+  const bset=(k,v)=>{const b=arr('balls');b[i]=Object.assign({},BALL0,cfg.ball,b[i],{[k]:fromHex(v)});pitchRound=i;changed(true)};
+  bc.oninput=()=>bset('main',bc.value);bs.oninput=()=>bset('spots',bs.value);br.onclick=()=>{arr('balls')[i]=null;changed()};
+  bw.append(bc,bs,br);box.append(...els,bw);r.append(l,box);});}
 function buildFx(){
   opt($('nmatch'),Array.from({length:C.MAXM},(_,k)=>[k+1,String(k+1)]));
   $('nmatch').onchange=e=>{normalize();cfg.matches.n=+e.target.value;changed()};
@@ -355,7 +364,7 @@ $('pickTeam').onchange=e=>{const v=e.target.value;if(v==='')return;const r=KITDB
   let warn='';if(sty&&others.size>=2&&!others.has(sty)){t.shirt={a:t.shirt.a,b:null};warn=' Ya hay 2 tipos de franjas en esta versión, así que la camiseta queda lisa.';}
   $('pickNote').textContent=r[1]+' aplicado.'+warn+(r[8]?' Nota: '+r[8]+'.':'');e.target.value='';changed();};
 document.querySelectorAll('#presets').forEach(el=>el.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;
-  const p=b.dataset.p, keep={matches:cfg.matches,passes:cfg.passes,lob:cfg.lob,spass:cfg.spass,brand:cfg.brand,spin:cfg.spin,tackle:cfg.tackle,coop:cfg.coop,logo:cfg.logo,ball:cfg.ball,weather:cfg.weather,grass:cfg.grass,wpat:cfg.wpat,wamt:cfg.wamt,fx:cfg.fx};
+  const p=b.dataset.p, keep={matches:cfg.matches,passes:cfg.passes,lob:cfg.lob,spass:cfg.spass,brand:cfg.brand,spin:cfg.spin,tackle:cfg.tackle,coop:cfg.coop,logo:cfg.logo,ball:cfg.ball,balls:cfg.balls,weather:cfg.weather,grass:cfg.grass,wpat:cfg.wpat,wamt:cfg.wamt,fx:cfg.fx};
   cfg=p==='original'?blank():clone(PRESETS[p]); Object.assign(cfg,keep); changed();});
 function buildSwatches(){const sw=$('labelsw');sw.innerHTML='';labelRGB.forEach((c,i)=>{const b=document.createElement('button');b.style.background=toHex(c);b.title=LABELS[i];b.setAttribute('aria-label',LABELS[i]);b.onclick=()=>{team(cur).label=i;changed()};sw.append(b)})}
 
@@ -406,6 +415,7 @@ function renderAll(){
   $('nmatch').value=String(cfg.matches.n);
   slotList().forEach(i=>{const w=cfg.weather[i]|0;$('wr'+i).value=String(w);$('wp'+i).value=cfg.wpat[i]||'rep';$('wa'+i).value=String(cfg.wamt[i]||3);
     const on=w===1||w===2||w===4;$('wg'+i).value=String(cfg.grass[i]==null?1:cfg.grass[i]);$('wp'+i).classList.toggle('hidden',!on);$('wa'+i).classList.toggle('hidden',!on);$('wl'+i).textContent=slotName(i);
+    const bb=Object.assign({},BALL0,cfg.ball||{},cfg.balls[i]||{});$('wb'+i).value=toHex(bb.main);$('wbs'+i).value=toHex(bb.spots);$('wbr'+i).classList.toggle('hidden',!cfg.balls[i]);
     if(i!==SL2P){const t=$('wt'+i);[...t.options].forEach((o,k)=>o.textContent=(cfg.opp[k].name||'---')+' (rival '+(k+1)+')');t.value=String(cfg.matches.seq[i]);}});
   const fx=fxCur();$('fx_mud_pl').value=String(fx.mud.pl);$('fx_mud_ball').value=String(fx.mud.ball);$('fx_mud_lose').checked=!!fx.mud.lose;
   $('fx_snow_pl').value=String(fx.snow.pl);$('fx_snow_ball').value=String(fx.snow.ball);

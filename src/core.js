@@ -67,7 +67,7 @@ function slots(a, def) { a = Array.isArray(a) ? a.slice() : []; if (a.length ===
 function matchesOf(cfg) { const m = cfg.matches || {}, n = Math.max(1, Math.min(MAXM, m.n | 0 || 7));
   const seq = []; for (let i = 0; i < MAXM; i++) { const v = m.seq && m.seq[i]; seq.push(v === undefined || v === null ? i % 7 : Math.max(0, Math.min(6, v | 0))); }
   return { n, seq }; }
-const BALL_PAL = 0x0eb3;           // sprite palette 6 (free), the ball is moved there
+const BALL_PAL = 0x0eb3, BALLT = 0x5310;           // sprite palette 6 (free), the ball is moved there
 const GRASS_PAL = 0x0ef3;          // bg palettes (pal 0 = grass, 11 = pitch border)
 const WEATHERS = ['Normal', 'Lluvia (barro)', 'Nieve leve', 'Campo nevado', 'Barro con charcos'];
 const GRASSES = ['Césped corto (+10 %)', 'Césped normal', 'Césped alto (−10 %)', 'Césped muy alto (−20 %)', 'Césped seco (+15 %)'];
@@ -405,6 +405,11 @@ function blueTable(parts, seed) {
 }
 function setWeather(main, sub, cfg) {
   put(main, BALL_PAL + 2, ballPal(cfg.ball).flatMap(c => word(...c)));
+  // each match slot's own ball (cfg.balls[i], null = the general one), loaded by the weather code
+  const balls = slots(cfg.balls, null), bt = [];
+  for (let i = 0; i < SLOTS; i++) bt.push(...ballPal(balls[i] || cfg.ball).flatMap(c => word(...c)));
+  for (let i = 0; i < bt.length; i++) if (sub[BALLT + i] !== 0xff) throw new Error('twc-4 inesperada (balón)');
+  sub.set(bt, BALLT);
   const wc = WCODE.slice(), wcfg = slots(cfg.weather, 0).map(v => { v = v | 0; return v >= 0 && v <= 4 ? v : 0; }), pat = slots(cfg.wpat, 'rep'), amt = slots(cfg.wamt, 3);
   const grass = slots(cfg.grass, 1).map(g => { g = g | 0; return g >= 0 && g <= 4 ? g : 1; });
   const free = (at, n) => { for (let i = 0; i < n; i++) if (sub[at + i] !== 0xff) throw new Error('twc-4 inesperada'); };

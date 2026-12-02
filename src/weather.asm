@@ -34,6 +34,7 @@ GMASK:  equ PARAMS+9        ;  grass 0-3: ball rolling mask (short = push, long 
 PREC4:  equ 05a00h
 PAL13R: equ 05a40h
 GSHADE: equ 05a60h
+BALLT:  equ 05310h          ; ball colours of each match slot: 15 x 7 words (sprite palette 6, 1-7)
 BLUET:  equ 05420h          ; 15 x 32 bytes, one table per match
 TB:     equ 0c300h          ; sub RAM (only cleared at boot; c241-c247 belong to co-op): blue bits of this row
 CURG:   equ 0c301h          ; grass of this match (0 short, 1 normal, 2 long, 3 very long, 4 dry)
@@ -278,6 +279,22 @@ wp_4:   ld de,0dc02h
         ldir
         ld de,0da96h
         ld c,4
+        ldir
+        ld a,(CURR)             ; this match's ball colours
+        ld l,a
+        ld h,0
+        add hl,hl
+        ld e,l
+        ld d,h
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        or a
+        sbc hl,de               ; x14
+        ld de,BALLT
+        add hl,de
+        ld de,0dac2h
+        ld c,14
         ldir
         pop af
         jr nz,wp_g

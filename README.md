@@ -33,7 +33,7 @@ La guía completa, con capturas de cada apartado, está en **[docs/GUIA.md](docs
 | 🌧️ | **Campo** | En cada partido el campo puede estar normal, con lluvia (manchas de barro), con barro con charcos (manchas marrones y charcos azul claro), con nieve leve o completamente nevado. Tú decides dónde salen las manchas, cuántas hay y cuánto frenan. |
 | 🌱 | **Césped** | En cada partido, césped corto (verde más claro, jugadores y balón un 10 % más rápidos), normal, alto (más oscuro, un 10 % más lentos) o muy alto (aún más oscuro, un 20 % más lentos), o seco (verde amarillento, un 15 % más rápidos). |
 | 🤕 | **Resbalones** | Si el jugador con el balón pisa demasiado tiempo el barro, los charcos o la nieve leve, se cae deslizándose y pierde el balón. Se puede desactivar o elegir pocos, normales o muchos (en «Muchos» se resbalan a menudo). |
-| ⚽ | **Balón** | Color del balón y de sus manchas. |
+| ⚽ | **Balón** | Color del balón y de sus manchas, el mismo en todos los partidos o uno distinto en cada partido. |
 | 🎮 | **Pase corto** | Toque rápido para pase raso, mantener para pase bombeado y mantener más para tiro fuerte. |
 | ⚽ | **Largo del pase raso** | Normal, +10 %, +20 % o +30 % más largo. Solo cambia tus pases, no los de la máquina. |
 | 🎯 | **Pase bombeado** | Más corto o más largo (de −50 % a +50 %, en pasos de 10), o que llegue más lejos cuanto más mantengas el botón. |

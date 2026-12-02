@@ -76,7 +76,9 @@ Límites del juego original:
 ![Campeonato, balón y campo](img/editor_campo.png)
 
 ### Balón
-Elige el color del balón y el de sus manchas. La vista previa lo muestra en todos sus tamaños.
+Elige el color del **balón general** y el de sus manchas. La vista previa lo muestra en todos sus tamaños. Es el balón de todos los partidos, salvo los que tengan uno propio.
+
+En la lista de partidos, a la derecha de cada fila, hay dos colores más: el balón y las manchas de **ese partido**. Al cambiarlos, ese partido usa su propio balón y aparece el botón «General» para volver al balón general.
 
 ### Partidos del campeonato
 - Elige cuántos partidos tiene el campeonato, de **1 a 14**. El último es siempre la final.

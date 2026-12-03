@@ -20,7 +20,7 @@ open(os.path.join(R, 'build', 'core.filled.js'), 'w', encoding='utf-8').write(co
 page = rd('page.html').replace('/*CORE*/', core).replace('/*PRESETS*/', rd('presets.js'))
 page = page.replace('%GRASS%', __import__('base64').b64encode(open(os.path.join(S, 'grass.png'), 'rb').read()).decode())
 page = page.replace('%HEADLOGO%', __import__('base64').b64encode(open(os.path.join(S, 'header_logo.webp'), 'rb').read()).decode())
-for b in ('og', 'cl', 'pl'):
+for b in ('og', 'cl', 'pl', 'll'):
     page = page.replace('%BRANDEX_' + b + '%', __import__('base64').b64encode(open(os.path.join(S, 'brand_' + b + '.webp'), 'rb').read()).decode())
 open(os.path.join(R, 'index.html'), 'w', encoding='utf-8').write(page)
 print('index.html', len(page), 'bytes')

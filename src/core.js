@@ -31,7 +31,7 @@ const CCODE = hex('%CCODE%'), CCODE_AT = 0x57a0, CCHK = 0x59c3, SPOWN_OFF = 325,
 // (pointer list 5040, records 5600, list pointer at sub 4958). Small logo: tile pool in 0x1b0-0x1ff,
 // maps at main 285a and sub 4d9f. Cup: the trophy's own tiles, bg palette 12 (the screen's text keeps
 // colours 1 and 15), 4 x 20 maps at main bcc7 and sub 4d91.
-const BRANDS = JSON.parse('%BRANDS%'), BRAND_LIST = [['', 'Originales (World Cup)'], ['cl', 'Champions League'], ['pl', 'Premier League']];
+const BRANDS = JSON.parse('%BRANDS%'), BRAND_LIST = [['', 'Originales (World Cup)'], ['cl', 'Champions League'], ['pl', 'Premier League'], ['ll', 'Liga española (LaLiga)']];
 function setBrand(main, sub, til, brand) {
   const B = BRANDS[brand]; if (!B) return;
   for (const [code, h] of B.til) til.set(hex(h), code * 64);

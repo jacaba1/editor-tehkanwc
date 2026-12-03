@@ -227,8 +227,18 @@ def shield(path):
     return out.crop(out.getbbox())
 pl_logo = rgba_from(IN + 'pl_logo.png', K, 40)
 pl_cup = rgba_from(IN + 'pl_cup.jpg', K, 30)
-for n, im in (('cl_logo', cl_logo), ('cl_cup', cl_cup), ('pl_logo', pl_logo), ('pl_cup', pl_cup)):
+def from_alpha(path):
+    # picture with its own transparency; a light blur first so the stock-photo watermark
+    # (faint diagonal text) does not survive the reduction to 4-bit colours
+    from PIL import ImageFilter
+    im = Image.open(path).convert('RGBA'); al = im.split()[3]
+    rgb = im.convert('RGB').filter(ImageFilter.MedianFilter(5))
+    out = Image.merge('RGBA', (*rgb.split(), al.point(lambda v: 255 if v >= 128 else 0)))
+    return out.crop(out.getbbox())
+ll_logo = rgba_from(IN + 'll_b.jpg', K, 40)
+ll_cup = from_alpha(IN + 'll_a.png')
+for n, im in (('ll_logo', ll_logo), ('ll_cup', ll_cup), ('cl_logo', cl_logo), ('cl_cup', cl_cup), ('pl_logo', pl_logo), ('pl_cup', pl_cup)):
     print(n, im.size); im.save(S + 'brand/cut_%s.png' % n)
-res = {'cl': build('cl', cl_logo, cl_cup), 'pl': build('pl', pl_logo, pl_cup)}
+res = {'cl': build('cl', cl_logo, cl_cup), 'pl': build('pl', pl_logo, pl_cup), 'll': build('ll', ll_logo, ll_cup)}
 json.dump(res, open(S + 'brand/brands.json', 'w'))
 print('json bytes', os.path.getsize(S + 'brand/brands.json'))

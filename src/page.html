@@ -291,7 +291,7 @@ $('resetTeam').onclick=()=>{const t=team(cur);t.shirt=t.shorts=t.socks=t.skin=t.
 $('passes').onchange=e=>{cfg.passes=e.target.checked;$('lob').disabled=$('spass').disabled=!cfg.passes;changed(true)};
 $('spass').onchange=e=>{cfg.spass=+e.target.value;changed(true)};
 C.BRAND_LIST.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;$('brand').append(o)});
-const BRANDEX={'':'data:image/webp;base64,%BRANDEX_og%',cl:'data:image/webp;base64,%BRANDEX_cl%',pl:'data:image/webp;base64,%BRANDEX_pl%'};
+const BRANDEX={'':'data:image/webp;base64,%BRANDEX_og%',cl:'data:image/webp;base64,%BRANDEX_cl%',pl:'data:image/webp;base64,%BRANDEX_pl%',ll:'data:image/webp;base64,%BRANDEX_ll%'};
 const showBrand=()=>{$('brandex').src=BRANDEX[cfg.brand||'']||BRANDEX[''];};
 $('brand').onchange=e=>{cfg.brand=e.target.value;showBrand();changed(true)};
 $('lob').onchange=e=>{const v=e.target.value;cfg.lob=v==='var'?'var':+v;changed(true)};

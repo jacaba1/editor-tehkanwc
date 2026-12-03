@@ -18,7 +18,7 @@ src/
   code_*.hex          código Z80 ya ensamblado (lo usa build.py)
   header_logo.webp    logotipo de la cabecera de la página
   grass.png           césped del fondo de la página (16x32, sacado de una captura del juego)
-  brands.json         logos y copas de la Champions y la Premier (de tools/logo_copa/build_brand.py)
+  brands.json         logos y copas de la Champions, la Premier y la Liga (de tools/logo_copa/build_brand.py)
   vic_chars.json      cambios en los gráficos de la pantalla de victoria (XOR, sin datos de la ROM)
   vic_shirt.json      posiciones de las camisetas en esa pantalla
   photo_tiles.txt     tiles de la foto de presentación
